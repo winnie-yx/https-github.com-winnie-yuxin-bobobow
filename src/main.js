@@ -1,6 +1,35 @@
-// Keep the scene scaled proportionally to the original mockup size.
-const DESIGN_WIDTH = 1920;
-const DESIGN_HEIGHT = 1080;
+import {
+  DESIGN_HEIGHT,
+  DESIGN_WIDTH,
+  QUEST_SIDE_TAB_OPEN_THRESHOLD,
+  QUEST_SIDE_TAB_WIDTH,
+  SCREEN_TRANSITION_MS,
+  TRAINING_DURATION_SECONDS,
+  TRAINING_ERROR_STATUS_MESSAGES,
+  TRAINING_FEEDBACK_MESSAGES,
+  TRAINING_HINT_VISIBLE_MESSAGE_KEYS,
+  TRAINING_MONSTER_BREAK_DURATION_MS,
+  TRAINING_PAW_ACTIVE_SRC,
+  TRAINING_PAW_NEXT_SRC,
+  TRAINING_POSE_ARM_LEVEL_TOLERANCE,
+  TRAINING_POSE_ARM_STRAIGHT_MIN_DEGREES,
+  TRAINING_POSE_CONFIDENCE_THRESHOLD,
+  TRAINING_POSE_FRAME_HEIGHT,
+  TRAINING_POSE_FRAME_WIDTH,
+  TRAINING_POSE_FRONT_KNEE_MAX_DEGREES,
+  TRAINING_POSE_FRONT_KNEE_MIN_DEGREES,
+  TRAINING_POSE_FRONT_KNEE_OFFSET_LIMIT,
+  TRAINING_POSE_ISSUE_PRIORITY,
+  TRAINING_POSE_ISSUE_STREAK_FRAMES,
+  TRAINING_POSE_LANDMARKS,
+  TRAINING_POSE_PASS_SECONDS,
+  TRAINING_POSE_SKELETON_CONNECTIONS,
+  TRAINING_POSE_TORSO_TILT_LIMIT,
+  TRAINING_POSE_VALID_STREAK_FRAMES,
+  TRAINING_STATUS_MESSAGES,
+} from "./config.js";
+import { qs, qsa } from "./utils/dom.js";
+import { setupSculptCanvas } from "./utils/sculpt-canvas.js";
 
 function updateSceneScale() {
   const scale = Math.min(
@@ -17,206 +46,98 @@ function updateSceneScale() {
 updateSceneScale();
 window.addEventListener("resize", updateSceneScale);
 
-const loginCard = document.querySelector(".login-card");
-const tabButtons = document.querySelectorAll(".login-tabs__button[data-mode-target]");
-const loginPanels = document.querySelectorAll(".login-panel");
-const primaryActionButtons = document.querySelectorAll(".action-button--primary");
-const screenNodes = document.querySelectorAll(".scene[data-screen]");
-const navButtons = document.querySelectorAll("[data-nav-target]");
-const passwordToggles = document.querySelectorAll("[data-password-toggle]");
-const registerCard = document.querySelector(".register-card");
-const registerTabButtons = document.querySelectorAll(
-  ".register-card__tab[data-register-mode-target]"
-);
-const registerPanels = document.querySelectorAll(".register-panel");
+const loginCard = qs(".login-card");
+const tabButtons = qsa(".login-tabs__button[data-mode-target]");
+const loginPanels = qsa(".login-panel");
+const loginForm = qs("[data-login-form]");
+const loginAccountInput = qs("[data-login-account]");
+const loginPasswordInput = qs("[data-login-password]");
+const loginSubmitButton = qs("[data-login-submit]");
+const loginSubmitLabel = qs("[data-login-submit-label]");
+const loginStatus = qs("[data-login-status]");
+const primaryActionButtons = qsa(".action-button--primary");
+const screenNodes = qsa(".scene[data-screen]");
+const navButtons = qsa("[data-nav-target]");
+const passwordToggles = qsa("[data-password-toggle]");
+const registerCard = qs(".register-card");
+const registerTabButtons = qsa(".register-card__tab[data-register-mode-target]");
+const registerPanels = qsa(".register-panel");
+const registerAccountInput = qs("[data-register-account]");
+const registerPasswordInput = qs("[data-register-password]");
+const registerConfirmPasswordInput = qs("[data-register-confirm-password]");
+const registerSubmitButton = qs("[data-register-submit]");
+const registerAlert = qs("[data-register-alert]");
+const registerAlertCloseButton = qs("[data-register-alert-close]");
 let lastLoginMode = loginCard?.dataset.mode || "password";
-const genderButtons = document.querySelectorAll("[data-gender-option]");
-const ageDragSurface = document.querySelector("[data-age-drag-surface]");
-const ageCurrent = document.querySelector("[data-age-current]");
-const ageStepButtons = document.querySelectorAll("[data-age-step]");
-const petCard = document.querySelector(".pet-card");
-const petButtons = document.querySelectorAll("[data-pet-option]");
-const petDragSurface = document.querySelector("[data-pet-drag-surface]");
-const sculptCanvases = document.querySelectorAll("[data-sculpt-canvas]");
-const sideTabButtons = Array.from(document.querySelectorAll(".quest-side-tab__item"));
-const questCard = document.querySelector(".quest-card");
-const questIntensityButtons = document.querySelectorAll("[data-quest-intensity]");
-const questCharacter = document.querySelector("[data-quest-character]");
-const questBubble = document.querySelector("[data-quest-bubble]");
-const clothesScene = document.querySelector("[data-clothes-scene]");
-const clothesAvatar = document.querySelector("[data-clothes-avatar]");
-const clothesTabButtons = Array.from(document.querySelectorAll("[data-clothes-tab]"));
-const clothesPanels = Array.from(document.querySelectorAll("[data-clothes-panel]"));
-const clothesItemButtons = Array.from(document.querySelectorAll("[data-clothes-item]"));
-const clothesAvatarBody = document.querySelector(".clothes-avatar__body");
-const clothesPreviewHeadwear = document.querySelector("[data-clothes-preview-headwear]");
-const clothesPreviewOutfit = document.querySelector("[data-clothes-preview-outfit]");
-const movementOptionButtons = Array.from(
-  document.querySelectorAll("[data-movement-option]")
-);
-const sideTabNodes = Array.from(document.querySelectorAll("[data-side-tab]"));
-const sideTabEdges = Array.from(document.querySelectorAll("[data-side-tab-edge]"));
-const circlePostTriggers = Array.from(
-  document.querySelectorAll("[data-circle-post-trigger]")
-);
-const circleChatTriggers = Array.from(
-  document.querySelectorAll("[data-circle-chat-trigger]")
-);
-const circleCheerButtons = Array.from(document.querySelectorAll("[data-circle-cheer]"));
-const circlePostBackButtons = Array.from(
-  document.querySelectorAll("[data-circle-post-back]")
-);
-const circleChatBackButtons = Array.from(
-  document.querySelectorAll("[data-circle-chat-back]")
-);
-const circlePostDetailTitle = document.querySelector("[data-circle-post-detail-title]");
-const circlePostDetailCaption = document.querySelector(
-  "[data-circle-post-detail-caption]"
-);
-const circlePostDetailAvatar = document.querySelector(
-  "[data-circle-post-detail-avatar]"
-);
-const circlePostDetailImage = document.querySelector(
-  "[data-circle-post-detail-image]"
-);
-const circlePostDropzone = document.querySelector("[data-circle-post-dropzone]");
-const circlePostStickersLayer = document.querySelector(
-  "[data-circle-post-stickers-layer]"
-);
-const circlePostStickerButtons = Array.from(
-  document.querySelectorAll("[data-circle-sticker]")
-);
+const genderButtons = qsa("[data-gender-option]");
+const ageDragSurface = qs("[data-age-drag-surface]");
+const ageCurrent = qs("[data-age-current]");
+const ageStepButtons = qsa("[data-age-step]");
+const petCard = qs(".pet-card");
+const petButtons = qsa("[data-pet-option]");
+const petDragSurface = qs("[data-pet-drag-surface]");
+const sculptCanvases = qsa("[data-sculpt-canvas]");
+const sideTabButtons = qsa(".quest-side-tab__item");
+const questCard = qs(".quest-card");
+const questIntensityButtons = qsa("[data-quest-intensity]");
+const questCharacter = qs("[data-quest-character]");
+const questBubble = qs("[data-quest-bubble]");
+const clothesScene = qs("[data-clothes-scene]");
+const clothesAvatar = qs("[data-clothes-avatar]");
+const clothesTabButtons = qsa("[data-clothes-tab]");
+const clothesPanels = qsa("[data-clothes-panel]");
+const clothesItemButtons = qsa("[data-clothes-item]");
+const clothesAvatarBody = qs(".clothes-avatar__body");
+const clothesPreviewHeadwear = qs("[data-clothes-preview-headwear]");
+const clothesPreviewOutfit = qs("[data-clothes-preview-outfit]");
+const movementOptionButtons = qsa("[data-movement-option]");
+const sideTabNodes = qsa("[data-side-tab]");
+const sideTabEdges = qsa("[data-side-tab-edge]");
+const circlePostTriggers = qsa("[data-circle-post-trigger]");
+const circleChatTriggers = qsa("[data-circle-chat-trigger]");
+const circleCheerButtons = qsa("[data-circle-cheer]");
+const circlePostBackButtons = qsa("[data-circle-post-back]");
+const circleChatBackButtons = qsa("[data-circle-chat-back]");
+const circlePostDetailTitle = qs("[data-circle-post-detail-title]");
+const circlePostDetailCaption = qs("[data-circle-post-detail-caption]");
+const circlePostDetailAvatar = qs("[data-circle-post-detail-avatar]");
+const circlePostDetailImage = qs("[data-circle-post-detail-image]");
+const circlePostDropzone = qs("[data-circle-post-dropzone]");
+const circlePostStickersLayer = qs("[data-circle-post-stickers-layer]");
+const circlePostStickerButtons = qsa("[data-circle-sticker]");
 const circleCheerTimers = new WeakMap();
-const trainingScene = document.querySelector("[data-training-scene]");
-const trainingTimerValue = document.querySelector("[data-training-timer]");
-const trainingProgressTrack = document.querySelector(".training-scene__progress-track");
-const trainingProgressComplete = document.querySelector("[data-training-progress-complete]");
-const trainingProgressActive = document.querySelector("[data-training-progress-active]");
-const trainingMonsters = Array.from(
-  document.querySelectorAll(".training-scene__monster")
-);
-const trainingProgressMarkerCurrent = document.querySelector(
-  "[data-training-progress-marker-current]"
-);
-const trainingProgressMarkerNext = document.querySelector(
-  "[data-training-progress-marker-next]"
-);
-const trainingProgressMarkerCurrentImage = document.querySelector(
-  "[data-training-progress-marker-current-image]"
-);
-const trainingProgressMarkerNextImage = document.querySelector(
-  "[data-training-progress-marker-next-image]"
-);
-const trainingCameraLayer = document.querySelector("[data-training-camera-layer]");
-const trainingPoseVideo = document.querySelector("[data-training-pose-video]");
-const trainingPoseCanvas = document.querySelector("[data-training-pose-canvas]");
-const trainingFeedbackNode = document.querySelector("[data-training-feedback]");
-const trainingHintNode = document.querySelector("[data-training-hint]");
-const trainingCameraStatus = document.querySelector("[data-training-camera-status]");
-const trainingPassMeter = document.querySelector("[data-training-pass-meter]");
-const trainingCameraAction = document.querySelector("[data-training-camera-action]");
-const rewardingConfetti = document.querySelector("[data-rewarding-confetti]");
-const reportSyncButton = document.querySelector("[data-report-sync]");
-const reportSyncLabel = document.querySelector("[data-report-sync-label]");
-const reportSyncToast = document.querySelector("[data-report-sync-toast]");
-const SCREEN_TRANSITION_MS = 320;
-const QUEST_SIDE_TAB_WIDTH = 136;
-const QUEST_SIDE_TAB_OPEN_THRESHOLD = 68;
-const TRAINING_DURATION_SECONDS = 40;
-const TRAINING_PAW_ACTIVE_SRC = "./assets/training-paw-active.svg";
-const TRAINING_PAW_NEXT_SRC = "./assets/training-paw-next.svg";
-const TRAINING_MONSTER_BREAK_DURATION_MS = 920;
-const TRAINING_POSE_PASS_SECONDS = 5;
-const TRAINING_POSE_FRAME_WIDTH = 640;
-const TRAINING_POSE_FRAME_HEIGHT = 440;
-const TRAINING_POSE_CONFIDENCE_THRESHOLD = 0.58;
-const TRAINING_POSE_FRONT_KNEE_MAX_DEGREES = 128;
-const TRAINING_POSE_FRONT_KNEE_MIN_DEGREES = 65;
-const TRAINING_POSE_FRONT_KNEE_OFFSET_LIMIT = 0.12;
-const TRAINING_POSE_ARM_LEVEL_TOLERANCE = 0.12;
-const TRAINING_POSE_ARM_STRAIGHT_MIN_DEGREES = 154;
-const TRAINING_POSE_TORSO_TILT_LIMIT = 0.07;
-const TRAINING_POSE_VALID_STREAK_FRAMES = 4;
-const TRAINING_POSE_ISSUE_STREAK_FRAMES = 5;
-const TRAINING_POSE_SKELETON_CONNECTIONS = [
-  [11, 13],
-  [13, 15],
-  [12, 14],
-  [14, 16],
-  [11, 12],
-  [11, 23],
-  [12, 24],
-  [23, 24],
-  [23, 25],
-  [25, 27],
-  [24, 26],
-  [26, 28],
-];
-const TRAINING_POSE_LANDMARKS = {
-  nose: 0,
-  leftShoulder: 11,
-  rightShoulder: 12,
-  leftElbow: 13,
-  rightElbow: 14,
-  leftWrist: 15,
-  rightWrist: 16,
-  leftHip: 23,
-  rightHip: 24,
-  leftKnee: 25,
-  rightKnee: 26,
-  leftAnkle: 27,
-  rightAnkle: 28,
+const trainingScene = qs("[data-training-scene]");
+const trainingTimerValue = qs("[data-training-timer]");
+const trainingProgressTrack = qs(".training-scene__progress-track");
+const trainingProgressComplete = qs("[data-training-progress-complete]");
+const trainingProgressActive = qs("[data-training-progress-active]");
+const trainingMonsters = qsa(".training-scene__monster");
+const trainingProgressMarkerCurrent = qs("[data-training-progress-marker-current]");
+const trainingProgressMarkerNext = qs("[data-training-progress-marker-next]");
+const trainingProgressMarkerCurrentImage = qs("[data-training-progress-marker-current-image]");
+const trainingProgressMarkerNextImage = qs("[data-training-progress-marker-next-image]");
+const trainingCameraLayer = qs("[data-training-camera-layer]");
+const trainingPoseVideo = qs("[data-training-pose-video]");
+const trainingPoseCanvas = qs("[data-training-pose-canvas]");
+const trainingFeedbackNode = qs("[data-training-feedback]");
+const trainingHintNode = qs("[data-training-hint]");
+const trainingCameraStatus = qs("[data-training-camera-status]");
+const trainingPassMeter = qs("[data-training-pass-meter]");
+const trainingCameraAction = qs("[data-training-camera-action]");
+const rewardingConfetti = qs("[data-rewarding-confetti]");
+const reportSyncButton = qs("[data-report-sync]");
+const reportSyncLabel = qs("[data-report-sync-label]");
+const reportSyncToast = qs("[data-report-sync-toast]");
+const LOGIN_CREDENTIALS_STORAGE_KEY = "boboBow.loginCredentials";
+const ADMIN_ACCOUNT = "admin";
+const LOGIN_SUCCESS_DELAY_MS = 680;
+const LOGIN_DEFAULT_PLACEHOLDERS = {
+  account: "Username / Email",
+  password: "Password",
 };
-const TRAINING_POSE_ISSUE_PRIORITY = [
-  "no_person_detected",
-  "bend_front_knee",
-  "raise_arms_level",
-  "straighten_arms",
-  "keep_torso_upright",
-];
-const TRAINING_FEEDBACK_MESSAGES = {
-  camera_permission_prompt: "Enable your camera and I will check your warrior pose.",
-  camera_loading: "Camera is getting ready. Step into the tracking frame.",
-  camera_permission_denied: "Camera permission was denied. Allow access so I can coach your pose.",
-  camera_not_found: "No camera was found. Try another device or check your camera settings.",
-  camera_browser_unsupported: "This browser environment cannot open the camera. Try a system browser instead.",
-  camera_secure_context_required: "This page cannot access the camera in the current environment. Open it in a secure browser page.",
-  pose_library_unavailable: "The pose tracking module did not load. Refresh with a network connection and try again.",
-  no_person_detected: "Step into the frame so I can see your full skeleton.",
-  bend_front_knee: "Bend your front knee a little more.",
-  raise_arms_level: "Raise both arms until they are level.",
-  straighten_arms: "Straighten both arms like a warrior.",
-  keep_torso_upright: "Keep your torso upright. Do not lean forward or back.",
-  great_job_hold_it: "Great job. Keep holding that warrior pose.",
-  pose_passed: "Amazing. Your warrior pose looks correct now!",
-  time_up_try_again: "Time is up. Let's try again and make it steadier.",
-};
-const TRAINING_STATUS_MESSAGES = {
-  idle: "Skeleton tracking will appear here during training.",
-  requesting_permission: "Requesting camera permission...",
-  loading: "Starting warrior pose tracking...",
-  tracking: "Tracking: keep your full body inside the frame.",
-  no_person: "No full body detected yet.",
-  passed: "Pose approved. Nice hold.",
-  timeout: "Training finished. You can try again.",
-  error: "Camera unavailable. Tap the button above and check browser permissions.",
-};
-const TRAINING_ERROR_STATUS_MESSAGES = {
-  camera_permission_denied: "Permission denied: please allow this page to use the camera.",
-  camera_not_found: "No available camera was detected.",
-  camera_browser_unsupported: "This browser environment does not support getUserMedia.",
-  camera_secure_context_required: "This page is not running in a camera-safe secure context.",
-  pose_library_unavailable: "The pose tracking script did not load successfully.",
-};
-const TRAINING_HINT_VISIBLE_MESSAGE_KEYS = new Set([
-  "no_person_detected",
-  "bend_front_knee",
-  "raise_arms_level",
-  "straighten_arms",
-  "keep_torso_upright",
-  "time_up_try_again",
-]);
 let screenTransitionTimer = 0;
+let loginSubmitTimer = 0;
+let suppressRegisterAccountBlur = false;
 let questCharacterTimer = 0;
 let trainingTickTimer = 0;
 let rewardingTransitionTimer = 0;
@@ -282,6 +203,286 @@ function setLoginMode(mode) {
   });
 }
 
+function getStoredLoginCredentials() {
+  try {
+    const rawCredentials = window.localStorage.getItem(LOGIN_CREDENTIALS_STORAGE_KEY);
+    const credentials = rawCredentials ? JSON.parse(rawCredentials) : null;
+
+    return {
+      account: typeof credentials?.account === "string" ? credentials.account : "",
+      password: typeof credentials?.password === "string" ? credentials.password : "",
+    };
+  } catch (error) {
+    return { account: "", password: "" };
+  }
+}
+
+function storeLoginCredentials(account, password) {
+  try {
+    window.localStorage.setItem(
+      LOGIN_CREDENTIALS_STORAGE_KEY,
+      JSON.stringify({
+        account,
+        password,
+        updatedAt: new Date().toISOString(),
+      })
+    );
+  } catch (error) {
+    console.warn("Unable to store login credentials.", error);
+  }
+}
+
+function hydrateStoredLoginCredentials() {
+  const credentials = getStoredLoginCredentials();
+
+  if (loginAccountInput && credentials.account) {
+    loginAccountInput.value = credentials.account;
+  }
+
+  if (loginPasswordInput && credentials.password) {
+    loginPasswordInput.value = credentials.password;
+  }
+}
+
+function accountsMatch(left, right) {
+  return left.trim().toLowerCase() === right.trim().toLowerCase();
+}
+
+function setLoginFieldError(input, message, options = {}) {
+  if (!input) {
+    return;
+  }
+
+  const { clearValue = false, showMessageInPlaceholder = false } = options;
+  const group = input.closest(".password-panel__field-group");
+  const field = group?.querySelector(".field");
+  const errorNode = group?.querySelector("[data-login-error]");
+  const fallbackPlaceholder =
+    input === loginAccountInput
+      ? LOGIN_DEFAULT_PLACEHOLDERS.account
+      : LOGIN_DEFAULT_PLACEHOLDERS.password;
+
+  if (clearValue) {
+    input.value = "";
+  }
+
+  field?.classList.toggle("field--error", Boolean(message));
+  input.setAttribute("aria-invalid", String(Boolean(message)));
+  input.placeholder = showMessageInPlaceholder && message
+    ? message
+    : input.dataset.defaultPlaceholder || fallbackPlaceholder;
+
+  if (errorNode) {
+    errorNode.textContent = "";
+  }
+}
+
+function clearLoginFieldError(input) {
+  setLoginFieldError(input, "");
+}
+
+function setLoginStatus(message, state = "") {
+  if (!loginStatus) {
+    return;
+  }
+
+  loginStatus.textContent = message;
+  loginStatus.classList.toggle("is-error", state === "error");
+  loginStatus.classList.toggle("is-success", state === "success");
+}
+
+function setLoginLoading(isLoading) {
+  if (loginSubmitButton) {
+    loginSubmitButton.disabled = isLoading;
+    loginSubmitButton.classList.toggle("is-loading", isLoading);
+  }
+
+  if (loginSubmitLabel) {
+    loginSubmitLabel.textContent = isLoading ? "Logging in..." : "Log in";
+  }
+}
+
+function validateLoginFields() {
+  const account = loginAccountInput?.value.trim() || "";
+  const password = loginPasswordInput?.value || "";
+  const storedCredentials = getStoredLoginCredentials();
+  const isAdminAccount = accountsMatch(account, ADMIN_ACCOUNT);
+  const errors = [];
+
+  clearLoginFieldError(loginAccountInput);
+  clearLoginFieldError(loginPasswordInput);
+  setLoginStatus("");
+
+  if (!account) {
+    errors.push({ input: loginAccountInput, message: "account" });
+  }
+
+  if (!isAdminAccount && !password.trim()) {
+    errors.push({ input: loginPasswordInput, message: "password" });
+  }
+
+  if (errors.length === 0 && !isAdminAccount) {
+    if (!storedCredentials.account || !accountsMatch(account, storedCredentials.account)) {
+      errors.push({
+        input: loginAccountInput,
+        message: "Account does not exist.",
+        clearValue: true,
+        showMessageInPlaceholder: true,
+      });
+    } else if (password !== storedCredentials.password) {
+      errors.push({
+        input: loginPasswordInput,
+        message: "Wrong password.",
+        clearValue: true,
+        showMessageInPlaceholder: true,
+      });
+    }
+  }
+
+  errors.forEach(({ input, message, clearValue, showMessageInPlaceholder }) => {
+    setLoginFieldError(input, message, { clearValue, showMessageInPlaceholder });
+  });
+
+  return {
+    isValid: errors.length === 0,
+    firstInvalidInput: errors[0]?.input || null,
+    account,
+    password,
+  };
+}
+
+function handlePasswordLoginSubmit(event) {
+  event.preventDefault();
+  window.clearTimeout(loginSubmitTimer);
+
+  if (loginSubmitButton?.disabled) {
+    return;
+  }
+
+  const result = validateLoginFields();
+
+  if (!result.isValid) {
+    result.firstInvalidInput?.focus();
+    return;
+  }
+
+  setLoginLoading(true);
+  setLoginStatus("Logging you in...", "success");
+  if (!accountsMatch(result.account, ADMIN_ACCOUNT)) {
+    storeLoginCredentials(result.account, result.password);
+  }
+
+  loginSubmitTimer = window.setTimeout(() => {
+    setLoginLoading(false);
+    setScreen("quest");
+  }, LOGIN_SUCCESS_DELAY_MS);
+}
+
+function setRegisterFieldError(input, hasError) {
+  const fallbackPlaceholder = input?.dataset.defaultPlaceholder || input?.placeholder || "";
+
+  input?.closest(".field")?.classList.toggle("field--error", hasError);
+  input?.setAttribute("aria-invalid", String(hasError));
+
+  if (input) {
+    input.placeholder = fallbackPlaceholder;
+  }
+}
+
+function clearRegisterFieldError(input) {
+  setRegisterFieldError(input, false);
+}
+
+function isRegisteredAccount(account) {
+  const storedCredentials = getStoredLoginCredentials();
+
+  return Boolean(
+    account &&
+      (
+        accountsMatch(account, ADMIN_ACCOUNT) ||
+        (
+          storedCredentials.account &&
+          accountsMatch(account, storedCredentials.account)
+        )
+      )
+  );
+}
+
+function showRegisterAlert() {
+  if (!registerAlert) {
+    return;
+  }
+
+  registerAlert.classList.add("is-visible");
+  registerAlert.setAttribute("aria-hidden", "false");
+  window.setTimeout(() => registerAlertCloseButton?.focus(), 0);
+}
+
+function hideRegisterAlert(options = {}) {
+  if (!registerAlert) {
+    return;
+  }
+
+  registerAlert.classList.remove("is-visible");
+  registerAlert.setAttribute("aria-hidden", "true");
+
+  if (options.restoreFocus !== false) {
+    registerAccountInput?.focus();
+  }
+}
+
+function showRegisterAccountAlreadyExists() {
+  setRegisterFieldError(registerAccountInput, true);
+  showRegisterAlert();
+}
+
+function handleRegisterPasswordSubmit() {
+  const account = registerAccountInput?.value.trim() || "";
+  const password = registerPasswordInput?.value || "";
+  const confirmPassword = registerConfirmPasswordInput?.value || "";
+  const errors = [];
+  let duplicateAccountInput = null;
+
+  [registerAccountInput, registerPasswordInput, registerConfirmPasswordInput].forEach(
+    clearRegisterFieldError
+  );
+
+  if (!account) {
+    errors.push(registerAccountInput);
+  }
+
+  if (!password.trim()) {
+    errors.push(registerPasswordInput);
+  }
+
+  if (!confirmPassword.trim() || confirmPassword !== password) {
+    errors.push(registerConfirmPasswordInput);
+  }
+
+  if (isRegisteredAccount(account)) {
+    duplicateAccountInput = registerAccountInput;
+    errors.push(registerAccountInput);
+  }
+
+  if (errors.length) {
+    errors.forEach((input) => setRegisterFieldError(input, true));
+    if (duplicateAccountInput) {
+      showRegisterAccountAlreadyExists();
+    }
+    errors[0]?.focus();
+    return;
+  }
+
+  storeLoginCredentials(account, password);
+  if (loginAccountInput) {
+    loginAccountInput.value = account;
+  }
+  if (loginPasswordInput) {
+    loginPasswordInput.value = password;
+  }
+  setScreen("profile");
+}
+
 function setScreen(screen, options = {}) {
   const nextScreen = Array.from(screenNodes).find(
     (node) => node.dataset.screen === screen
@@ -291,7 +492,11 @@ function setScreen(screen, options = {}) {
     return;
   }
 
-  const activeScreen = document.querySelector(".scene.is-active");
+  if (screen !== "register") {
+    hideRegisterAlert({ restoreFocus: false });
+  }
+
+  const activeScreen = qs(".scene.is-active");
   const immediate = Boolean(options.immediate);
 
   clearTimeout(screenTransitionTimer);
@@ -338,7 +543,7 @@ function setScreen(screen, options = {}) {
 }
 
 function getActiveScreen() {
-  return document.querySelector(".scene.is-active")?.dataset.screen || null;
+  return qs(".scene.is-active")?.dataset.screen || null;
 }
 
 function getInitialScreen() {
@@ -1611,6 +1816,55 @@ registerTabButtons.forEach((button) => {
   });
 });
 
+if (registerSubmitButton) {
+  registerSubmitButton.addEventListener("click", handleRegisterPasswordSubmit);
+}
+
+registerAlertCloseButton?.addEventListener("click", hideRegisterAlert);
+
+qsa('[data-screen="register"] [data-nav-target="login"]').forEach((button) => {
+  button.addEventListener("pointerdown", () => {
+    suppressRegisterAccountBlur = true;
+  });
+});
+
+registerAlert?.addEventListener("click", (event) => {
+  if (event.target === registerAlert) {
+    hideRegisterAlert();
+  }
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && registerAlert?.classList.contains("is-visible")) {
+    hideRegisterAlert();
+  }
+});
+
+[registerAccountInput, registerPasswordInput, registerConfirmPasswordInput].forEach(
+  (input) => {
+    if (input) {
+      input.dataset.defaultPlaceholder = input.placeholder;
+    }
+
+    input?.addEventListener("input", () => {
+      clearRegisterFieldError(input);
+    });
+  }
+);
+
+registerAccountInput?.addEventListener("blur", () => {
+  if (suppressRegisterAccountBlur) {
+    suppressRegisterAccountBlur = false;
+    return;
+  }
+
+  const account = registerAccountInput.value.trim();
+
+  if (isRegisteredAccount(account)) {
+    showRegisterAccountAlreadyExists();
+  }
+});
+
 questIntensityButtons.forEach((button) => {
   button.addEventListener("click", () => {
     setQuestIntensity(button.dataset.questIntensity || "standard");
@@ -1837,6 +2091,21 @@ if (currentCircleSticker) {
   setCircleSticker(currentCircleSticker);
 }
 
+if (loginForm) {
+  loginForm.addEventListener("submit", handlePasswordLoginSubmit);
+}
+
+[loginAccountInput, loginPasswordInput].forEach((input) => {
+  if (input) {
+    input.dataset.defaultPlaceholder = input.placeholder;
+  }
+
+  input?.addEventListener("input", () => {
+    clearLoginFieldError(input);
+    setLoginStatus("");
+  });
+});
+
 navButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const target = button.dataset.navTarget;
@@ -1926,6 +2195,7 @@ passwordToggles.forEach((toggle) => {
 setClothesTab(currentClothesTab);
 renderClothesSelection();
 setMovement(currentMovement);
+hydrateStoredLoginCredentials();
 
 function updateAgeDisplay(age) {
   currentAge = age;
@@ -1934,7 +2204,7 @@ function updateAgeDisplay(age) {
     ageCurrent.textContent = String(age);
   }
 
-  const values = document.querySelectorAll("[data-age-offset]");
+  const values = qsa("[data-age-offset]");
 
   values.forEach((node) => {
     const offset = Number(node.getAttribute("data-age-offset") || 0);
@@ -2091,265 +2361,6 @@ if (petDragSurface) {
 
     stopPetDrag();
   });
-}
-
-function setupSculptCanvas(canvas) {
-  const context = canvas.getContext("2d");
-  const sourceCanvas = document.createElement("canvas");
-  const sourceContext = sourceCanvas.getContext("2d");
-  const image = new Image();
-  const grid = { columns: 28, rows: 30 };
-  const state = {
-    width: 0,
-    height: 0,
-    dpr: 1,
-    points: [],
-    pointerId: null,
-    lastX: 0,
-    lastY: 0,
-  };
-
-  function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
-  }
-
-  function createPoints() {
-    state.points = [];
-
-    for (let row = 0; row <= grid.rows; row += 1) {
-      for (let column = 0; column <= grid.columns; column += 1) {
-        const baseX = (state.width * column) / grid.columns;
-        const baseY = (state.height * row) / grid.rows;
-
-        state.points.push({ baseX, baseY, offsetX: 0, offsetY: 0 });
-      }
-    }
-  }
-
-  function pointAt(column, row) {
-    return state.points[row * (grid.columns + 1) + column];
-  }
-
-  function render() {
-    if (!state.width || !state.height) {
-      return;
-    }
-
-    context.clearRect(0, 0, state.width, state.height);
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-
-    function drawTriangle(sourceA, sourceB, sourceC, targetA, targetB, targetC) {
-      const denominator =
-        sourceA.x * (sourceB.y - sourceC.y) +
-        sourceB.x * (sourceC.y - sourceA.y) +
-        sourceC.x * (sourceA.y - sourceB.y);
-
-      if (Math.abs(denominator) < 0.0001) {
-        return;
-      }
-
-      const a =
-        (targetA.x * (sourceB.y - sourceC.y) +
-          targetB.x * (sourceC.y - sourceA.y) +
-          targetC.x * (sourceA.y - sourceB.y)) /
-        denominator;
-      const b =
-        (targetA.x * (sourceC.x - sourceB.x) +
-          targetB.x * (sourceA.x - sourceC.x) +
-          targetC.x * (sourceB.x - sourceA.x)) /
-        denominator;
-      const c =
-        (targetA.x * (sourceB.x * sourceC.y - sourceC.x * sourceB.y) +
-          targetB.x * (sourceC.x * sourceA.y - sourceA.x * sourceC.y) +
-          targetC.x * (sourceA.x * sourceB.y - sourceB.x * sourceA.y)) /
-        denominator;
-      const d =
-        (targetA.y * (sourceB.y - sourceC.y) +
-          targetB.y * (sourceC.y - sourceA.y) +
-          targetC.y * (sourceA.y - sourceB.y)) /
-        denominator;
-      const e =
-        (targetA.y * (sourceC.x - sourceB.x) +
-          targetB.y * (sourceA.x - sourceC.x) +
-          targetC.y * (sourceB.x - sourceA.x)) /
-        denominator;
-      const f =
-        (targetA.y * (sourceB.x * sourceC.y - sourceC.x * sourceB.y) +
-          targetB.y * (sourceC.x * sourceA.y - sourceA.x * sourceC.y) +
-          targetC.y * (sourceA.x * sourceB.y - sourceB.x * sourceA.y)) /
-        denominator;
-
-      context.save();
-      context.beginPath();
-      context.moveTo(targetA.x, targetA.y);
-      context.lineTo(targetB.x, targetB.y);
-      context.lineTo(targetC.x, targetC.y);
-      context.closePath();
-      context.clip();
-      context.transform(a, d, b, e, c, f);
-      context.drawImage(sourceCanvas, 0, 0);
-      context.restore();
-    }
-
-    function sourcePoint(point) {
-      return { x: point.baseX, y: point.baseY };
-    }
-
-    function targetPoint(point) {
-      return {
-        x: point.baseX + point.offsetX,
-        y: point.baseY + point.offsetY,
-      };
-    }
-
-    for (let row = 0; row < grid.rows; row += 1) {
-      for (let column = 0; column < grid.columns; column += 1) {
-        const topLeft = pointAt(column, row);
-        const topRight = pointAt(column + 1, row);
-        const bottomLeft = pointAt(column, row + 1);
-        const bottomRight = pointAt(column + 1, row + 1);
-
-        drawTriangle(
-          sourcePoint(topLeft),
-          sourcePoint(topRight),
-          sourcePoint(bottomLeft),
-          targetPoint(topLeft),
-          targetPoint(topRight),
-          targetPoint(bottomLeft)
-        );
-        drawTriangle(
-          sourcePoint(topRight),
-          sourcePoint(bottomRight),
-          sourcePoint(bottomLeft),
-          targetPoint(topRight),
-          targetPoint(bottomRight),
-          targetPoint(bottomLeft)
-        );
-      }
-    }
-  }
-
-  function resizeCanvas() {
-    const bounds = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(1, Math.round(bounds.width * dpr));
-    const height = Math.max(1, Math.round(bounds.height * dpr));
-
-    if (state.width === width && state.height === height && state.dpr === dpr) {
-      render();
-      return;
-    }
-
-    state.width = width;
-    state.height = height;
-    state.dpr = dpr;
-    canvas.width = width;
-    canvas.height = height;
-    sourceCanvas.width = width;
-    sourceCanvas.height = height;
-    sourceContext.clearRect(0, 0, width, height);
-    sourceContext.imageSmoothingEnabled = true;
-    sourceContext.imageSmoothingQuality = "high";
-    sourceContext.drawImage(image, 0, 0, width, height);
-    createPoints();
-    render();
-  }
-
-  function localPoint(event) {
-    const bounds = canvas.getBoundingClientRect();
-
-    return {
-      x: (event.clientX - bounds.left) * state.dpr,
-      y: (event.clientY - bounds.top) * state.dpr,
-    };
-  }
-
-  function sculptAt(x, y, deltaX, deltaY) {
-    const radius = 82 * state.dpr;
-    const maxPull = 42 * state.dpr;
-
-    state.points.forEach((point) => {
-      const distance = Math.hypot(point.baseX - x, point.baseY - y);
-
-      if (distance > radius) {
-        return;
-      }
-
-      const influence = (1 - distance / radius) ** 2;
-      point.offsetX = clamp(point.offsetX + deltaX * influence * 0.72, -maxPull, maxPull);
-      point.offsetY = clamp(point.offsetY + deltaY * influence * 0.72, -maxPull, maxPull);
-    });
-
-    render();
-  }
-
-  function resetShape() {
-    state.points.forEach((point) => {
-      point.offsetX = 0;
-      point.offsetY = 0;
-    });
-
-    render();
-  }
-
-  image.addEventListener("load", resizeCanvas, { once: true });
-  image.src = canvas.dataset.sculptSrc || "";
-
-  canvas.addEventListener("pointerdown", (event) => {
-    if (!image.complete) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-    resizeCanvas();
-
-    const point = localPoint(event);
-    state.pointerId = event.pointerId;
-    state.lastX = point.x;
-    state.lastY = point.y;
-    canvas.setPointerCapture(event.pointerId);
-    canvas.classList.add("is-sculpting");
-  });
-
-  canvas.addEventListener("pointermove", (event) => {
-    if (state.pointerId !== event.pointerId) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    const point = localPoint(event);
-    sculptAt(point.x, point.y, point.x - state.lastX, point.y - state.lastY);
-    state.lastX = point.x;
-    state.lastY = point.y;
-  });
-
-  const stopSculpting = (event) => {
-    if (state.pointerId !== event.pointerId) {
-      return;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-    state.pointerId = null;
-    canvas.classList.remove("is-sculpting");
-  };
-
-  canvas.addEventListener("pointerup", stopSculpting);
-  canvas.addEventListener("pointercancel", stopSculpting);
-  canvas.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-  });
-  canvas.addEventListener("dblclick", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    resetShape();
-  });
-  window.addEventListener("resize", resizeCanvas);
 }
 
 sculptCanvases.forEach(setupSculptCanvas);

@@ -109,63 +109,77 @@
                   aria-labelledby="tab-password"
                   aria-hidden="true"
                 >
-                  <div class="password-panel">
+                  <form class="password-panel" data-login-form novalidate>
                     <div class="password-panel__fields">
-                      <label class="field field--compact" for="account-input">
-                        <img
-                          class="field__icon field__icon--account"
-                          src="./assets/account-icon.svg"
-                          alt=""
-                          aria-hidden="true"
-                        />
-                        <span class="sr-only">Username or email</span>
-                        <input
-                          class="field__input field__input--compact"
-                          id="account-input"
-                          name="account"
-                          type="text"
-                          placeholder="Username / Email"
-                          autocomplete="username"
-                        />
-                      </label>
+                      <div class="password-panel__field-group">
+                        <label class="field field--compact" for="account-input" data-login-field="account">
+                          <img
+                            class="field__icon field__icon--account"
+                            src="./assets/account-icon.svg"
+                            alt=""
+                            aria-hidden="true"
+                          />
+                          <span class="sr-only">Username or email</span>
+                          <input
+                            class="field__input field__input--compact"
+                            id="account-input"
+                            name="account"
+                            type="text"
+                            placeholder="Username / Email"
+                            autocomplete="username"
+                            aria-describedby="account-input-error"
+                            aria-invalid="false"
+                            data-login-account
+                          />
+                        </label>
+                        <p class="field__error" id="account-input-error" data-login-error="account" aria-live="polite"></p>
+                      </div>
 
-                      <label class="field field--compact" for="password-input">
-                        <img
-                          class="field__icon field__icon--password"
-                          src="./assets/password-icon.svg"
-                          alt=""
-                          aria-hidden="true"
-                        />
-                        <span class="sr-only">Password</span>
-                        <input
-                          class="field__input field__input--compact"
-                          id="password-input"
-                          name="password"
-                          type="password"
-                          placeholder="Password"
-                          autocomplete="current-password"
-                        />
-                        <button
-                          class="field__toggle"
-                          type="button"
-                          aria-label="Show password"
-                          aria-pressed="false"
-                          data-password-toggle
-                          data-password-target="password-input"
-                        >
-                          <span class="field__toggle-eye" aria-hidden="true"></span>
-                        </button>
-                      </label>
+                      <div class="password-panel__field-group">
+                        <label class="field field--compact" for="password-input" data-login-field="password">
+                          <img
+                            class="field__icon field__icon--password"
+                            src="./assets/password-icon.svg"
+                            alt=""
+                            aria-hidden="true"
+                          />
+                          <span class="sr-only">Password</span>
+                          <input
+                            class="field__input field__input--compact"
+                            id="password-input"
+                            name="password"
+                            type="password"
+                            placeholder="Password"
+                            autocomplete="current-password"
+                            aria-describedby="password-input-error"
+                            aria-invalid="false"
+                            data-login-password
+                          />
+                          <button
+                            class="field__toggle"
+                            type="button"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            data-password-toggle
+                            data-password-target="password-input"
+                          >
+                            <span class="field__toggle-eye" aria-hidden="true"></span>
+                          </button>
+                        </label>
+                        <p class="field__error" id="password-input-error" data-login-error="password" aria-live="polite"></p>
+                      </div>
                     </div>
 
                     <button class="password-panel__link" type="button">
                       Forgot Password?
                     </button>
 
-                    <button class="action-button action-button--primary" type="button" data-nav-target="quest">
-                      <span>Log in</span>
+                    <p class="login-status" data-login-status role="status" aria-live="polite"></p>
+
+                    <button class="action-button action-button--primary" type="submit" data-login-submit>
+                      <span data-login-submit-label>Log in</span>
                     </button>
-                  </div>
+                  </form>
                 </section>
               </div>
 
@@ -295,6 +309,7 @@
                           type="text"
                           placeholder="Username / Email"
                           autocomplete="username"
+                          data-register-account
                         />
                       </label>
 
@@ -314,6 +329,7 @@
                             type="password"
                             placeholder="Set Your Password"
                             autocomplete="new-password"
+                            data-register-password
                           />
                         </label>
 
@@ -332,6 +348,7 @@
                             type="password"
                             placeholder="Confirm Your Password"
                             autocomplete="new-password"
+                            data-register-confirm-password
                           />
                         </label>
                       </div>
@@ -348,7 +365,7 @@
                       <button
                         class="action-button action-button--primary action-button--register-submit"
                         type="button"
-                        data-nav-target="profile"
+                        data-register-submit
                       >
                         <span>Create account</span>
                       </button>
@@ -373,6 +390,28 @@
               </div>
             </div>
           </section>
+
+          <div
+            class="register-alert"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="register-alert-title"
+            aria-hidden="true"
+            data-register-alert
+          >
+            <div class="register-alert__card">
+              <p class="register-alert__eyebrow">Heads up</p>
+              <h2 class="register-alert__title" id="register-alert-title">
+                Username already registered
+              </h2>
+              <p class="register-alert__copy">
+                Please try another username or go back to log in.
+              </p>
+              <button class="register-alert__button" type="button" data-register-alert-close>
+                OK
+              </button>
+            </div>
+          </div>
         </section>
 
         <section class="scene scene--profile" data-screen="profile" aria-label="Create profile screen">
@@ -1975,6 +2014,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
-    <script src="./app.js?v=clothes-grid-3"></script>
+    <script type="module" src="./src/main.js?v=refactor-1"></script>
   </body>
 </html>
