@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Inter:wght@500;600&family=Plus+Jakarta+Sans:wght@700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=clothes-grid-3" />
+    <link rel="stylesheet" href="./styles.css?v=clothes-wallet-align-3" />
   </head>
   <body>
     <main class="viewport">
@@ -618,6 +618,15 @@
             aria-hidden="true"
           />
 
+          <button
+            class="quest-logout-button"
+            type="button"
+            aria-label="Log out"
+            data-logout-button
+          >
+            <span>Log out</span>
+          </button>
+
           <div
             class="quest-side-tab__edge-sensor"
             aria-hidden="true"
@@ -701,11 +710,11 @@
             data-quest-character
           />
 
-          <section class="quest-scene__status" aria-label="Pet level status">
-            <h2 class="quest-scene__status-title">Lv.5</h2>
-            <div class="quest-scene__status-bar" aria-hidden="true">
-              <div class="quest-scene__status-fill"></div>
-              <span class="quest-scene__status-value">85/100</span>
+          <section class="quest-scene__status" aria-label="Pet level status" data-quest-status>
+            <h2 class="quest-scene__status-title" data-quest-level>Lv.5</h2>
+            <div class="quest-scene__status-bar" tabindex="0" aria-label="Experience progress">
+              <div class="quest-scene__status-fill" data-quest-progress-fill></div>
+              <span class="quest-scene__status-value" data-quest-exp>85/100</span>
               <img
                 class="quest-scene__status-hand"
                 src="./assets/quest-hand-icon.png"
@@ -823,10 +832,31 @@
         >
           <img
             class="clothes-scene__background"
-            src="./assets/clothes-background.png"
+            src="./assets/clothes-background-clean.png"
             alt=""
             aria-hidden="true"
           />
+
+          <section class="clothes-wallet" aria-label="Current rewards">
+            <div class="clothes-wallet__item">
+              <img
+                class="clothes-wallet__icon clothes-wallet__icon--paw"
+                src="./assets/reward-icon-paw.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <span class="clothes-wallet__value" data-clothes-paw-balance>35</span>
+            </div>
+            <div class="clothes-wallet__item">
+              <img
+                class="clothes-wallet__icon clothes-wallet__icon--chest"
+                src="./assets/reward-icon-chest.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <span class="clothes-wallet__value" data-clothes-chest-balance>15</span>
+            </div>
+          </section>
 
           <div class="clothes-avatar" data-clothes-avatar data-movement="idle">
             <div class="clothes-avatar__shadow" aria-hidden="true">
@@ -1680,6 +1710,15 @@
             aria-hidden="true"
           />
 
+          <button
+            class="quest-logout-button training-back-button"
+            type="button"
+            aria-label="Back to Today's Quest"
+            data-nav-target="quest"
+          >
+            <span>Back</span>
+          </button>
+
           <section class="training-scene__pose-card" aria-label="Training pose">
             <h1 class="training-scene__pose-title">The Warrior Pose</h1>
             <div class="training-scene__pose-divider" aria-hidden="true"></div>
@@ -1970,11 +2009,35 @@
             aria-hidden="true"
           />
 
-          <img
-            class="rewarding-scene__rewards"
-            src="./assets/rewarding-rewards-strip.png"
-            alt="Rewards: ten bones, two paws, one mystery box"
-          />
+          <section class="rewarding-scene__rewards" aria-label="Rewards">
+            <div class="rewarding-scene__reward-item">
+              <img
+                class="rewarding-scene__reward-icon rewarding-scene__reward-icon--heart"
+                src="./assets/reward-icon-heart.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <span class="rewarding-scene__reward-value">+10</span>
+            </div>
+            <div class="rewarding-scene__reward-item">
+              <img
+                class="rewarding-scene__reward-icon rewarding-scene__reward-icon--paw"
+                src="./assets/reward-icon-paw.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <span class="rewarding-scene__reward-value">+2</span>
+            </div>
+            <div class="rewarding-scene__reward-item">
+              <img
+                class="rewarding-scene__reward-icon rewarding-scene__reward-icon--chest"
+                src="./assets/reward-icon-chest.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <span class="rewarding-scene__reward-value">+1</span>
+            </div>
+          </section>
 
           <div class="rewarding-scene__actions">
             <button
@@ -2014,6 +2077,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
-    <script type="module" src="./src/main.js?v=refactor-1"></script>
+    <script type="module" src="./src/main.js?v=clothes-paw-chest-wallet-1"></script>
   </body>
 </html>

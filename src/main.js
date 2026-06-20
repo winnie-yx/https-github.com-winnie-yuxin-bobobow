@@ -82,6 +82,9 @@ const questCard = qs(".quest-card");
 const questIntensityButtons = qsa("[data-quest-intensity]");
 const questCharacter = qs("[data-quest-character]");
 const questBubble = qs("[data-quest-bubble]");
+const questStatus = qs("[data-quest-status]");
+const questLevel = qs("[data-quest-level]");
+const questExp = qs("[data-quest-exp]");
 const clothesScene = qs("[data-clothes-scene]");
 const clothesAvatar = qs("[data-clothes-avatar]");
 const clothesTabButtons = qsa("[data-clothes-tab]");
@@ -90,6 +93,8 @@ const clothesItemButtons = qsa("[data-clothes-item]");
 const clothesAvatarBody = qs(".clothes-avatar__body");
 const clothesPreviewHeadwear = qs("[data-clothes-preview-headwear]");
 const clothesPreviewOutfit = qs("[data-clothes-preview-outfit]");
+const clothesPawBalance = qs("[data-clothes-paw-balance]");
+const clothesChestBalance = qs("[data-clothes-chest-balance]");
 const movementOptionButtons = qsa("[data-movement-option]");
 const sideTabNodes = qsa("[data-side-tab]");
 const sideTabEdges = qsa("[data-side-tab-edge]");
@@ -128,12 +133,37 @@ const rewardingConfetti = qs("[data-rewarding-confetti]");
 const reportSyncButton = qs("[data-report-sync]");
 const reportSyncLabel = qs("[data-report-sync-label]");
 const reportSyncToast = qs("[data-report-sync-toast]");
+const logoutButton = qs("[data-logout-button]");
 const LOGIN_CREDENTIALS_STORAGE_KEY = "boboBow.loginCredentials";
+const CURRENT_ACCOUNT_STORAGE_KEY = "boboBow.currentAccount";
+const USER_STATS_STORAGE_KEY = "boboBow.userStats";
 const ADMIN_ACCOUNT = "admin";
+const JIMMY_ACCOUNT = "jimmy";
 const LOGIN_SUCCESS_DELAY_MS = 680;
 const LOGIN_DEFAULT_PLACEHOLDERS = {
   account: "Username / Email",
   password: "Password",
+};
+const DEFAULT_USER_STATS = {
+  level: 5,
+  currentExp: 85,
+  maxExp: 100,
+  pawBalance: 35,
+  chestBalance: 15,
+};
+const ADMIN_USER_STATS = {
+  level: 8,
+  currentExp: 40,
+  maxExp: 100,
+  pawBalance: 35,
+  chestBalance: 15,
+};
+const JIMMY_USER_STATS = {
+  level: 5,
+  currentExp: 95,
+  maxExp: 100,
+  pawBalance: 35,
+  chestBalance: 15,
 };
 let screenTransitionTimer = 0;
 let loginSubmitTimer = 0;
@@ -248,6 +278,158 @@ function accountsMatch(left, right) {
   return left.trim().toLowerCase() === right.trim().toLowerCase();
 }
 
+function normalizeAccount(account) {
+  return account.trim().toLowerCase();
+}
+
+function getUserStatsStore() {
+  try {
+    const rawStats = window.localStorage.getItem(USER_STATS_STORAGE_KEY);
+    const stats = rawStats ? JSON.parse(rawStats) : {};
+
+    return stats && typeof stats === "object" ? stats : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function storeUserStats(account, stats) {
+  const normalizedAccount = normalizeAccount(account);
+
+  if (!normalizedAccount) {
+    return;
+  }
+
+  try {
+    const statsStore = getUserStatsStore();
+    statsStore[normalizedAccount] = {
+      level: Number(stats.level) || DEFAULT_USER_STATS.level,
+      currentExp: Number(stats.currentExp) || 0,
+      maxExp: Number(stats.maxExp) || DEFAULT_USER_STATS.maxExp,
+      pawBalance:
+        typeof stats.pawBalance === "number"
+          ? stats.pawBalance
+          : DEFAULT_USER_STATS.pawBalance,
+      chestBalance:
+        typeof stats.chestBalance === "number"
+          ? stats.chestBalance
+          : DEFAULT_USER_STATS.chestBalance,
+      updatedAt: new Date().toISOString(),
+    };
+    window.localStorage.setItem(USER_STATS_STORAGE_KEY, JSON.stringify(statsStore));
+  } catch (error) {
+    console.warn("Unable to store user stats.", error);
+  }
+}
+
+function getUserStats(account) {
+  const normalizedAccount = normalizeAccount(account);
+  const savedStats = normalizedAccount ? getUserStatsStore()[normalizedAccount] : null;
+  const fallbackStats =
+    accountsMatch(account, ADMIN_ACCOUNT)
+      ? ADMIN_USER_STATS
+      : accountsMatch(account, JIMMY_ACCOUNT)
+        ? JIMMY_USER_STATS
+        : DEFAULT_USER_STATS;
+
+  return {
+    level: Number(savedStats?.level) || fallbackStats.level,
+    currentExp:
+      typeof savedStats?.currentExp === "number"
+        ? savedStats.currentExp
+        : fallbackStats.currentExp,
+    maxExp: Number(savedStats?.maxExp) || fallbackStats.maxExp,
+    pawBalance:
+      typeof savedStats?.pawBalance === "number"
+        ? savedStats.pawBalance
+        : typeof savedStats?.heartBalance === "number"
+          ? savedStats.heartBalance
+        : fallbackStats.pawBalance,
+    chestBalance:
+      typeof savedStats?.chestBalance === "number"
+        ? savedStats.chestBalance
+        : typeof savedStats?.pawBalance === "number"
+          ? savedStats.pawBalance
+          : fallbackStats.chestBalance,
+  };
+}
+
+function ensureUserStats(account) {
+  const normalizedAccount = normalizeAccount(account);
+  const statsStore = getUserStatsStore();
+  const fallbackStats =
+    accountsMatch(account, ADMIN_ACCOUNT)
+      ? ADMIN_USER_STATS
+      : accountsMatch(account, JIMMY_ACCOUNT)
+        ? JIMMY_USER_STATS
+        : DEFAULT_USER_STATS;
+
+  if (!normalizedAccount) {
+    return fallbackStats;
+  }
+
+  if (!statsStore[normalizedAccount]) {
+    storeUserStats(account, fallbackStats);
+  }
+
+  return getUserStats(account);
+}
+
+function setCurrentAccount(account) {
+  try {
+    window.localStorage.setItem(CURRENT_ACCOUNT_STORAGE_KEY, account.trim());
+  } catch (error) {
+    console.warn("Unable to store current account.", error);
+  }
+}
+
+function getCurrentAccount() {
+  try {
+    return window.localStorage.getItem(CURRENT_ACCOUNT_STORAGE_KEY) || "";
+  } catch (error) {
+    return "";
+  }
+}
+
+function clearCurrentAccount() {
+  try {
+    window.localStorage.removeItem(CURRENT_ACCOUNT_STORAGE_KEY);
+  } catch (error) {
+    console.warn("Unable to clear current account.", error);
+  }
+}
+
+function renderQuestUserStats(account = getCurrentAccount()) {
+  const stats = getUserStats(account);
+  const maxExp = Math.max(1, stats.maxExp);
+  const currentExp = Math.max(0, Math.min(stats.currentExp, maxExp));
+  const progressPercent = (currentExp / maxExp) * 100;
+
+  if (questLevel) {
+    questLevel.textContent = `Lv.${stats.level}`;
+  }
+
+  if (questExp) {
+    questExp.textContent = `${currentExp}/${maxExp}`;
+  }
+
+  if (questStatus) {
+    questStatus.style.setProperty("--quest-progress", `${progressPercent.toFixed(2)}%`);
+  }
+}
+
+function renderClothesWallet(account = getCurrentAccount()) {
+  const stats = getUserStats(account);
+
+  if (clothesPawBalance) {
+    clothesPawBalance.textContent = String(stats.pawBalance);
+  }
+
+  if (clothesChestBalance) {
+    clothesChestBalance.textContent = String(stats.chestBalance);
+  }
+}
+
 function setLoginFieldError(input, message, options = {}) {
   if (!input) {
     return;
@@ -299,6 +481,25 @@ function setLoginLoading(isLoading) {
 
   if (loginSubmitLabel) {
     loginSubmitLabel.textContent = isLoading ? "Logging in..." : "Log in";
+  }
+}
+
+function resetLoginFormState(options = {}) {
+  const { clearValues = false } = options;
+
+  window.clearTimeout(loginSubmitTimer);
+  setLoginLoading(false);
+  setLoginStatus("");
+  clearLoginFieldError(loginAccountInput);
+  clearLoginFieldError(loginPasswordInput);
+
+  if (clearValues) {
+    if (loginAccountInput) {
+      loginAccountInput.value = "";
+    }
+    if (loginPasswordInput) {
+      loginPasswordInput.value = "";
+    }
   }
 }
 
@@ -368,6 +569,9 @@ function handlePasswordLoginSubmit(event) {
 
   setLoginLoading(true);
   setLoginStatus("Logging you in...", "success");
+  setCurrentAccount(result.account);
+  ensureUserStats(result.account);
+
   if (!accountsMatch(result.account, ADMIN_ACCOUNT)) {
     storeLoginCredentials(result.account, result.password);
   }
@@ -474,6 +678,9 @@ function handleRegisterPasswordSubmit() {
   }
 
   storeLoginCredentials(account, password);
+  setCurrentAccount(account);
+  ensureUserStats(account);
+
   if (loginAccountInput) {
     loginAccountInput.value = account;
   }
@@ -494,6 +701,14 @@ function setScreen(screen, options = {}) {
 
   if (screen !== "register") {
     hideRegisterAlert({ restoreFocus: false });
+  }
+
+  if (screen === "quest") {
+    renderQuestUserStats();
+  }
+
+  if (screen === "clothes") {
+    renderClothesWallet();
   }
 
   const activeScreen = qs(".scene.is-active");
@@ -1819,6 +2034,13 @@ registerTabButtons.forEach((button) => {
 if (registerSubmitButton) {
   registerSubmitButton.addEventListener("click", handleRegisterPasswordSubmit);
 }
+
+logoutButton?.addEventListener("click", () => {
+  clearCurrentAccount();
+  resetLoginFormState({ clearValues: true });
+  setLoginMode("password");
+  setScreen("login");
+});
 
 registerAlertCloseButton?.addEventListener("click", hideRegisterAlert);
 

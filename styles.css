@@ -198,6 +198,51 @@ img {
   object-fit: cover;
 }
 
+.quest-logout-button {
+  position: absolute;
+  left: 44px;
+  top: 42px;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  min-width: 186px;
+  height: 68px;
+  padding: 0 28px;
+  border: 3px solid #28180b;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 rgba(40, 24, 11, 0.18);
+  color: #5d4ac5;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 22px;
+  line-height: 1;
+  transform: rotate(-2deg);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.quest-logout-button:hover {
+  transform: translate(1px, 1px) rotate(-2deg);
+  box-shadow: 3px 3px 0 rgba(40, 24, 11, 0.18);
+  filter: saturate(1.04);
+}
+
+.quest-logout-button:active {
+  transform: translate(2px, 2px) rotate(-2deg) scale(0.98);
+  box-shadow: 2px 2px 0 rgba(40, 24, 11, 0.18);
+}
+
+.quest-logout-button:focus-visible {
+  outline: 4px solid rgba(118, 106, 240, 0.28);
+  outline-offset: 5px;
+}
+
+.training-back-button {
+  min-width: 150px;
+}
+
 .circle-scene__background {
   position: absolute;
   inset: 0 auto auto 0;
@@ -1611,6 +1656,74 @@ body.is-dragging-circle-sticker {
   object-fit: cover;
 }
 
+.clothes-wallet {
+  position: absolute;
+  left: 66px;
+  top: 44px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 66px;
+}
+
+.clothes-wallet__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 292px;
+  height: 94px;
+  padding-left: 142px;
+  padding-right: 46px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 37, 23, 0) 0 21%,
+    rgba(3, 37, 23, 0.86) 34%,
+    rgba(21, 115, 94, 0.68) 100%
+  );
+  box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.08);
+}
+
+.clothes-wallet__item:nth-child(2) {
+  min-width: 264px;
+  padding-left: 126px;
+  padding-right: 46px;
+}
+
+.clothes-wallet__icon {
+  position: absolute;
+  left: -26px;
+  top: 50%;
+  display: block;
+  object-fit: contain;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.08));
+}
+
+.clothes-wallet__icon--paw {
+  left: -8px;
+  width: 150px;
+  height: 128px;
+}
+
+.clothes-wallet__icon--chest {
+  left: -24px;
+  width: 168px;
+  height: 174px;
+}
+
+.clothes-wallet__value {
+  display: block;
+  min-width: 72px;
+  color: #ffffff;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 45px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+}
+
 .clothes-avatar {
   position: absolute;
   left: 118px;
@@ -2171,6 +2284,7 @@ body.is-dragging-circle-sticker {
 }
 
 .quest-scene__status {
+  --quest-progress: 85%;
   position: absolute;
   left: 127px;
   top: 132px;
@@ -2199,7 +2313,7 @@ body.is-dragging-circle-sticker {
 .quest-scene__status-bar {
   position: absolute;
   left: 49px;
-  top: 82px;
+  top: 79px;
   width: 336px;
   height: 42px;
   border: 2.625px solid #28180b;
@@ -2211,16 +2325,18 @@ body.is-dragging-circle-sticker {
 .quest-scene__status-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 287px;
+  width: var(--quest-progress);
   border-right: 2.625px solid #28180b;
+  border-radius: 999px 0 0 999px;
   background: linear-gradient(90deg, #84fb29 0%, #86fe2d 100%);
+  transition: width 220ms ease;
 }
 
 .quest-scene__status-value {
   position: absolute;
-  left: 100px;
+  left: clamp(78px, calc(var(--quest-progress) + 34px), 326px);
   top: 3px;
-  z-index: 2;
+  z-index: 3;
   width: 104px;
   height: 34px;
   display: grid;
@@ -2234,17 +2350,37 @@ body.is-dragging-circle-sticker {
   font-size: 18.375px;
   font-weight: 700;
   line-height: 26.25px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px) scale(0.96);
+  transition:
+    left 220ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.quest-scene__status-bar:hover .quest-scene__status-value,
+.quest-scene__status-bar:focus-visible .quest-scene__status-value,
+.quest-scene__status-bar:focus-within .quest-scene__status-value {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.quest-scene__status-bar:focus-visible {
+  outline: 4px solid rgba(118, 106, 240, 0.24);
+  outline-offset: 6px;
 }
 
 .quest-scene__status-hand {
   position: absolute;
-  left: 167px;
+  left: clamp(0px, calc(var(--quest-progress) - 43px), 250px);
   top: -26px;
   z-index: 4;
   width: 86px;
   height: 63px;
   object-fit: contain;
   transform: rotate(2deg);
+  transition: left 220ms ease;
 }
 
 .quest-scene__bubble {
@@ -3169,9 +3305,56 @@ body.is-dragging-circle-sticker {
   left: 378px;
   top: 503px;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 861px;
   height: 206px;
+  padding: 20px 58px 18px 52px;
+  border-radius: 42px;
+  background: rgba(183, 176, 246, 0.56);
+}
+
+.rewarding-scene__reward-item {
+  display: grid;
+  grid-template-rows: 122px 52px;
+  justify-items: center;
+  align-items: end;
+  width: 218px;
+}
+
+.rewarding-scene__reward-icon {
+  display: block;
   object-fit: contain;
+}
+
+.rewarding-scene__reward-icon--heart {
+  width: 170px;
+  height: 124px;
+}
+
+.rewarding-scene__reward-icon--paw {
+  width: 148px;
+  height: 124px;
+}
+
+.rewarding-scene__reward-icon--chest {
+  width: 124px;
+  height: 130px;
+}
+
+.rewarding-scene__reward-value {
+  color: #ffffff;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow:
+    -4px -4px 0 #766af0,
+    4px -4px 0 #766af0,
+    -4px 4px 0 #766af0,
+    4px 4px 0 #766af0,
+    0 6px 0 rgba(118, 106, 240, 0.24);
 }
 
 .rewarding-scene__actions {
