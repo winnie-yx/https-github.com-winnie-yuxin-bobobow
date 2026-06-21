@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=Inter:wght@500;600&family=Plus+Jakarta+Sans:wght@700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=clothes-wallet-align-3" />
+    <link rel="stylesheet" href="./styles.css?v=moments-own-avatar-tooltip-1" />
   </head>
   <body>
     <main class="viewport">
@@ -655,11 +655,12 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Home</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
                   type="button"
-                  aria-label="Buddy"
+                  aria-label="Shop"
                   data-nav-target="clothes"
                 >
                   <img
@@ -668,11 +669,12 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Shop</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
                   type="button"
-                  aria-label="Community"
+                  aria-label="Moments"
                   data-nav-target="circle"
                 >
                   <img
@@ -681,6 +683,7 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Moments</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
@@ -694,6 +697,7 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Report</span>
                 </button>
               </div>
               <span class="quest-side-tab__indicator quest-side-tab__indicator--middle" aria-hidden="true"></span>
@@ -746,7 +750,7 @@
             <div class="quest-card__inner">
               <div class="quest-card__header">
                 <h1 class="quest-card__title">Today's Quest</h1>
-                <p class="quest-card__subtitle">Let's get moving, friend!</p>
+                <p class="quest-card__subtitle">Let's get moving, <span data-quest-subtitle-name>friend</span>!</p>
               </div>
 
               <div class="quest-card__metrics">
@@ -837,6 +841,83 @@
             aria-hidden="true"
           />
 
+          <div
+            class="quest-side-tab__edge-sensor"
+            aria-hidden="true"
+            data-side-tab-edge
+            data-side-tab-screen="clothes"
+          ></div>
+
+          <nav
+            class="quest-side-tab"
+            aria-label="Shop sections"
+            data-side-tab
+            data-side-tab-screen="clothes"
+          >
+            <div class="quest-side-tab__rail">
+              <div class="quest-side-tab__items">
+                <button
+                  class="quest-side-tab__item"
+                  type="button"
+                  aria-label="Home"
+                  data-nav-target="quest"
+                >
+                  <img
+                    class="quest-side-tab__icon quest-side-tab__icon--shirt"
+                    src="./assets/home-tab-icon-shirt.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span class="quest-side-tab__label">Home</span>
+                </button>
+                <button
+                  class="quest-side-tab__item quest-side-tab__item--active"
+                  type="button"
+                  aria-label="Shop"
+                  aria-current="page"
+                  data-nav-target="clothes"
+                >
+                  <img
+                    class="quest-side-tab__icon quest-side-tab__icon--bobo"
+                    src="./assets/home-tab-icon-bobo.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span class="quest-side-tab__label">Shop</span>
+                </button>
+                <button
+                  class="quest-side-tab__item"
+                  type="button"
+                  aria-label="Moments"
+                  data-nav-target="circle"
+                >
+                  <img
+                    class="quest-side-tab__icon quest-side-tab__icon--community"
+                    src="./assets/home-tab-icon-community.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span class="quest-side-tab__label">Moments</span>
+                </button>
+                <button
+                  class="quest-side-tab__item"
+                  type="button"
+                  aria-label="Paw rewards"
+                  data-nav-target="report"
+                >
+                  <img
+                    class="quest-side-tab__icon quest-side-tab__icon--paw"
+                    src="./assets/home-tab-icon-paw.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span class="quest-side-tab__label">Report</span>
+                </button>
+              </div>
+              <span class="quest-side-tab__indicator quest-side-tab__indicator--shop" aria-hidden="true"></span>
+            </div>
+          </nav>
+
           <section class="clothes-wallet" aria-label="Current rewards">
             <div class="clothes-wallet__item">
               <img
@@ -859,12 +940,9 @@
           </section>
 
           <div class="clothes-avatar" data-clothes-avatar data-movement="idle">
-            <div class="clothes-avatar__shadow" aria-hidden="true">
-              <img src="./assets/clothes-dog-shadow.png" alt="" />
-            </div>
             <div class="clothes-avatar__body-wrap">
               <div class="clothes-avatar__preview clothes-avatar__preview--outfit" aria-hidden="true">
-                <img src="" alt="" data-clothes-preview-outfit />
+                <img alt="" data-clothes-preview-outfit hidden />
               </div>
               <img
                 class="clothes-avatar__body"
@@ -873,7 +951,7 @@
                 alt="Bobo preview"
               />
               <div class="clothes-avatar__preview clothes-avatar__preview--headwear" aria-hidden="true">
-                <img src="" alt="" data-clothes-preview-headwear />
+                <img alt="" data-clothes-preview-headwear hidden />
               </div>
             </div>
             <div class="clothes-avatar__stump" aria-hidden="true">
@@ -906,12 +984,40 @@
 
               <div class="clothes-panel__content is-active" data-clothes-panel="clothes">
                 <div class="clothes-grid">
-                  <img
-                    class="clothes-grid__reference"
-                    src="./assets/clothes-grid-reference.png"
-                    alt=""
-                    aria-hidden="true"
-                  />
+                  <div class="clothes-grid__visuals" aria-hidden="true">
+                    <div class="clothes-product clothes-product--1" data-clothes-product="bear-hat">
+                      <img class="clothes-product__image clothes-product__image--bear-hat" src="./assets/shop-item-bear-hat.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>40</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--2" data-clothes-product="blue-cap">
+                      <img class="clothes-product__image clothes-product__image--blue-cap" src="./assets/shop-item-blue-cap.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>30</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--3" data-clothes-product="green-sleep-hat">
+                      <img class="clothes-product__image clothes-product__image--green-hat" src="./assets/shop-item-green-sleep-hat.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>40</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--4" data-clothes-product="headphones">
+                      <img class="clothes-product__image clothes-product__image--headphones" src="./assets/shop-item-headphones.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>30</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--5" data-clothes-product="blue-dress">
+                      <img class="clothes-product__image clothes-product__image--blue-dress" src="./assets/shop-item-blue-dress.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>40</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--6" data-clothes-product="green-shorts">
+                      <img class="clothes-product__image clothes-product__image--green-shorts" src="./assets/shop-item-green-shorts.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>20</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--7" data-clothes-product="blue-pants">
+                      <img class="clothes-product__image clothes-product__image--blue-pants" src="./assets/shop-item-blue-pants.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>30</span></span>
+                    </div>
+                    <div class="clothes-product clothes-product--8" data-clothes-product="orange-shorts">
+                      <img class="clothes-product__image clothes-product__image--orange-shorts" src="./assets/shop-item-orange-shorts.png" alt="" />
+                      <span class="clothes-product__price"><img src="./assets/clothes-price-paw.png" alt="" /><span>30</span></span>
+                    </div>
+                  </div>
                   <button
                     class="clothes-item"
                     type="button"
@@ -919,6 +1025,7 @@
                     data-clothes-item
                     data-clothes-id="bear-hat"
                     data-clothes-slot="headwear"
+                    data-clothes-price="40"
                     data-preview-src="./assets/clothes-hat-bear.png"
                     data-item-name="Bear hat"
                   ></button>
@@ -930,6 +1037,7 @@
                     data-clothes-item
                     data-clothes-id="blue-cap"
                     data-clothes-slot="headwear"
+                    data-clothes-price="30"
                     data-body-src="./assets/clothes-ip-blue-cap.png"
                     data-preview-src="./assets/clothes-hat-cap.png"
                     data-item-name="Blue cap"
@@ -942,6 +1050,7 @@
                     data-clothes-item
                     data-clothes-id="green-sleep-hat"
                     data-clothes-slot="headwear"
+                    data-clothes-price="40"
                     data-preview-src="./assets/clothes-hat-green-beanie.png"
                     data-item-name="Green sleep hat"
                   ></button>
@@ -953,6 +1062,7 @@
                     data-clothes-item
                     data-clothes-id="headphones"
                     data-clothes-slot="headwear"
+                    data-clothes-price="30"
                     data-preview-src="./assets/clothes-headphones2.png"
                     data-item-name="Headphones"
                   ></button>
@@ -964,6 +1074,7 @@
                     data-clothes-item
                     data-clothes-id="blue-dress"
                     data-clothes-slot="outfit"
+                    data-clothes-price="40"
                     data-preview-src="./assets/clothes-dress-blue2.png"
                     data-item-name="Blue dress"
                   ></button>
@@ -975,6 +1086,7 @@
                     data-clothes-item
                     data-clothes-id="green-shorts"
                     data-clothes-slot="outfit"
+                    data-clothes-price="20"
                     data-preview-src="./assets/clothes-shorts-green2.png"
                     data-item-name="Green shorts"
                   ></button>
@@ -986,6 +1098,7 @@
                     data-clothes-item
                     data-clothes-id="blue-pants"
                     data-clothes-slot="outfit"
+                    data-clothes-price="30"
                     data-preview-src="./assets/clothes-pants-blue2.png"
                     data-item-name="Blue pants"
                   ></button>
@@ -997,6 +1110,7 @@
                     data-clothes-item
                     data-clothes-id="orange-shorts"
                     data-clothes-slot="outfit"
+                    data-clothes-price="30"
                     data-preview-src="./assets/clothes-shorts-orange.png"
                     data-item-name="Orange shorts"
                   ></button>
@@ -1069,20 +1183,62 @@
               </div>
 
               <div class="clothes-panel__actions">
+                <p class="clothes-panel__notice" role="status" aria-live="polite" data-clothes-notice hidden>
+                  Not enough paws.
+                </p>
                 <button
                   class="clothes-action clothes-action--secondary"
                   type="button"
-                  data-nav-target="quest"
+                  data-clothes-save
+                  disabled
                 >
-                  Back
+                  Save
                 </button>
                 <button
                   class="clothes-action clothes-action--primary"
                   type="button"
-                  data-nav-target="quest"
+                  data-clothes-done
                 >
                   Done
                 </button>
+              </div>
+
+              <div
+                class="clothes-purchase-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="clothes-purchase-title"
+                aria-hidden="true"
+                data-clothes-purchase-modal
+                hidden
+              >
+                <div class="clothes-purchase-modal__card">
+                  <p class="clothes-purchase-modal__eyebrow">Confirm</p>
+                  <h2 class="clothes-purchase-modal__title" id="clothes-purchase-title">
+                    Purchase items?
+                  </h2>
+                  <div class="clothes-purchase-modal__price" aria-label="Total price">
+                    <span class="clothes-purchase-modal__price-label">Total:</span>
+                    <img src="./assets/clothes-price-paw.png" alt="" aria-hidden="true" />
+                    <span data-clothes-purchase-total>0</span>
+                  </div>
+                  <div class="clothes-purchase-modal__actions">
+                    <button
+                      class="clothes-purchase-modal__button clothes-purchase-modal__button--secondary"
+                      type="button"
+                      data-clothes-purchase-cancel
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      class="clothes-purchase-modal__button clothes-purchase-modal__button--primary"
+                      type="button"
+                      data-clothes-purchase-confirm
+                    >
+                      Confirm
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -1123,11 +1279,12 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Home</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
                   type="button"
-                  aria-label="Buddy"
+                  aria-label="Shop"
                   data-nav-target="clothes"
                 >
                   <img
@@ -1136,11 +1293,12 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Shop</span>
                 </button>
                 <button
                   class="quest-side-tab__item quest-side-tab__item--active"
                   type="button"
-                  aria-label="Community"
+                  aria-label="Moments"
                   aria-current="page"
                   data-nav-target="circle"
                 >
@@ -1150,6 +1308,7 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Moments</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
@@ -1163,6 +1322,7 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Report</span>
                 </button>
               </div>
               <span class="quest-side-tab__indicator" aria-hidden="true"></span>
@@ -1178,28 +1338,171 @@
           <section class="circle-scene__shell" aria-label="Circle community feed">
             <div class="circle-scene__topbar">
               <label class="circle-scene__search">
-                <span class="circle-scene__search-icon" aria-hidden="true">⌕</span>
-                <input type="text" value="" placeholder="Search friend ID" aria-label="Search friend ID" />
+                <button class="circle-scene__search-button" type="button" aria-label="Search friend" data-circle-friend-search>
+                  <span class="circle-scene__search-icon" aria-hidden="true">⌕</span>
+                </button>
+                <input type="text" value="" placeholder="Search friend ID" aria-label="Search friend ID" data-circle-friend-search-input />
               </label>
-              <button class="circle-scene__icon-button circle-scene__icon-button--add" type="button" aria-label="Add friend">
+              <button class="circle-scene__icon-button circle-scene__icon-button--add" type="button" aria-label="Friend requests" data-circle-friend-requests>
                 <img
                   class="circle-scene__icon-button-image circle-scene__icon-button-image--add"
                   src="./assets/circle-add-friend-button-139-261.png"
                   alt=""
                   aria-hidden="true"
                 />
+                <span class="circle-scene__request-badge" aria-hidden="true" data-circle-request-badge hidden>!</span>
               </button>
-              <button class="circle-scene__icon-button" type="button" aria-label="Notifications">
-                <span aria-hidden="true">⎋</span>
+              <button class="circle-scene__icon-button circle-scene__icon-button--own-id" type="button" aria-label="Show my ID" data-circle-own-id>
+                <img class="circle-scene__own-id-avatar" src="./assets/circle-avatar-jimmy.png" alt="" aria-hidden="true" data-circle-own-id-avatar />
+                <span class="circle-scene__own-id-tooltip" role="tooltip">UID: <strong data-circle-own-id-value>1000</strong></span>
               </button>
             </div>
 
+            <div
+              class="circle-friend-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="circle-friend-search-title"
+              aria-hidden="true"
+              data-circle-friend-search-modal
+              hidden
+            >
+              <div class="circle-friend-modal__card">
+                <button class="circle-friend-modal__close" type="button" aria-label="Close" data-circle-friend-search-close>×</button>
+                <p class="circle-friend-modal__eyebrow">Search</p>
+                <h2 class="circle-friend-modal__title" id="circle-friend-search-title">Friend ID</h2>
+                <div class="circle-friend-modal__body" data-circle-friend-search-result></div>
+              </div>
+            </div>
+
+            <div
+              class="circle-friend-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="circle-friend-requests-title"
+              aria-hidden="true"
+              data-circle-friend-requests-modal
+              hidden
+            >
+              <div class="circle-friend-modal__card circle-friend-modal__card--requests">
+                <button class="circle-friend-modal__close" type="button" aria-label="Close" data-circle-friend-requests-close>×</button>
+                <p class="circle-friend-modal__eyebrow">Requests</p>
+                <h2 class="circle-friend-modal__title" id="circle-friend-requests-title">Friend Requests</h2>
+                <div class="circle-friend-modal__body" data-circle-friend-requests-list></div>
+              </div>
+            </div>
+
             <div class="circle-scene__content">
-              <img
-                class="circle-scene__leaderboard"
-                src="./assets/circle-leaderboard.png"
-                alt="Leader board"
-              />
+              <aside class="circle-scene__leaderboard" aria-label="Leader board">
+                <div class="leaderboard-card__hero">
+                  <h2 class="leaderboard-card__title">Leader board</h2>
+                  <div class="leaderboard-podium" aria-label="Top three">
+                    <div class="leaderboard-podium__place leaderboard-podium__place--second">
+                      <img
+                        class="leaderboard-podium__avatar"
+                        src="./assets/circle-leaderboard-rank-2-fox.png"
+                        alt="Rank 2 Fox"
+                      />
+                      <div class="leaderboard-podium__pillar">
+                        <span>2</span>
+                      </div>
+                    </div>
+                    <div class="leaderboard-podium__place leaderboard-podium__place--first">
+                      <img
+                        class="leaderboard-podium__crown"
+                        src="./assets/circle-leaderboard-crown.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <img
+                        class="leaderboard-podium__avatar"
+                        src="./assets/circle-leaderboard-rank-1-penguin.png"
+                        alt="Rank 1 Penguin"
+                      />
+                      <div class="leaderboard-podium__pillar">
+                        <span>1</span>
+                      </div>
+                    </div>
+                    <div class="leaderboard-podium__place leaderboard-podium__place--third">
+                      <img
+                        class="leaderboard-podium__avatar"
+                        src="./assets/circle-leaderboard-rank-3-ladybug.png"
+                        alt="Rank 3 Ladybug"
+                      />
+                      <div class="leaderboard-podium__pillar">
+                        <span>3</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <ol class="leaderboard-list" aria-label="Leaderboard rankings from fourth place">
+                  <li class="leaderboard-list__item leaderboard-list__item--self">
+                    <span class="leaderboard-list__rank">04</span>
+                    <div class="leaderboard-list__row">
+                      <img
+                        class="leaderboard-list__avatar"
+                        src="./assets/circle-leaderboard-avatar-zoe-cow.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span class="leaderboard-list__name">Jimmy</span>
+                      <span class="leaderboard-list__score">
+                        <img src="./assets/circle-leaderboard-score-hand.png" alt="" aria-hidden="true" />
+                        <span>156</span>
+                      </span>
+                    </div>
+                  </li>
+                  <li class="leaderboard-list__item">
+                    <span class="leaderboard-list__rank">05</span>
+                    <div class="leaderboard-list__row">
+                      <img
+                        class="leaderboard-list__avatar"
+                        src="./assets/circle-leaderboard-avatar-leo-dog.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span class="leaderboard-list__name">Leo</span>
+                      <span class="leaderboard-list__score">
+                        <img src="./assets/circle-leaderboard-score-hand.png" alt="" aria-hidden="true" />
+                        <span>126</span>
+                      </span>
+                    </div>
+                  </li>
+                  <li class="leaderboard-list__item">
+                    <span class="leaderboard-list__rank">06</span>
+                    <div class="leaderboard-list__row">
+                      <img
+                        class="leaderboard-list__avatar"
+                        src="./assets/circle-leaderboard-avatar-kim-cat.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span class="leaderboard-list__name">Kim</span>
+                      <span class="leaderboard-list__score">
+                        <img src="./assets/circle-leaderboard-score-hand.png" alt="" aria-hidden="true" />
+                        <span>113</span>
+                      </span>
+                    </div>
+                  </li>
+                  <li class="leaderboard-list__item">
+                    <span class="leaderboard-list__rank">07</span>
+                    <div class="leaderboard-list__row">
+                      <img
+                        class="leaderboard-list__avatar"
+                        src="./assets/circle-leaderboard-avatar-angela-cat.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span class="leaderboard-list__name">Angela</span>
+                      <span class="leaderboard-list__score">
+                        <img src="./assets/circle-leaderboard-score-hand.png" alt="" aria-hidden="true" />
+                        <span>101</span>
+                      </span>
+                    </div>
+                  </li>
+                </ol>
+              </aside>
 
               <section class="circle-feed" aria-label="Community posts">
                 <div class="circle-feed__viewport" data-circle-feed>
@@ -1244,8 +1547,9 @@
                           type="button"
                           data-circle-cheer
                           data-circle-cheer-symbol="👍"
+                          data-circle-cheer-label="Great Job!"
                         >
-                          👍 Great Job!
+                          👍 Like
                         </button>
                         <button class="circle-post-card__action circle-post-card__action--secondary" type="button">
                           💬 Comment (5)
@@ -1294,8 +1598,9 @@
                           type="button"
                           data-circle-cheer
                           data-circle-cheer-symbol="👍"
+                          data-circle-cheer-label="Amazing!"
                         >
-                          🌟 Amazing!
+                          👍 Like
                         </button>
                         <button class="circle-post-card__action circle-post-card__action--secondary" type="button">
                           💬 Comment (3)
@@ -1342,8 +1647,9 @@
                           type="button"
                           data-circle-cheer
                           data-circle-cheer-symbol="👍"
+                          data-circle-cheer-label="Great Job!"
                         >
-                          👍 Great Job!
+                          👍 Like
                         </button>
                         <button class="circle-post-card__action circle-post-card__action--secondary" type="button">
                           💬 Comment (4)
@@ -1392,8 +1698,9 @@
                           type="button"
                           data-circle-cheer
                           data-circle-cheer-symbol="👍"
+                          data-circle-cheer-label="Fast!"
                         >
-                          🔥 Fast!
+                          👍 Like
                         </button>
                         <button class="circle-post-card__action circle-post-card__action--secondary" type="button">
                           💬 Comment (1)
@@ -1901,11 +2208,12 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Home</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
                   type="button"
-                  aria-label="Buddy"
+                  aria-label="Shop"
                   data-nav-target="clothes"
                 >
                   <img
@@ -1914,11 +2222,12 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Shop</span>
                 </button>
                 <button
                   class="quest-side-tab__item"
                   type="button"
-                  aria-label="Community"
+                  aria-label="Moments"
                   data-nav-target="circle"
                 >
                   <img
@@ -1927,6 +2236,7 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Moments</span>
                 </button>
                 <button
                   class="quest-side-tab__item quest-side-tab__item--active"
@@ -1940,6 +2250,7 @@
                     alt=""
                     aria-hidden="true"
                   />
+                  <span class="quest-side-tab__label">Report</span>
                 </button>
               </div>
               <span class="quest-side-tab__indicator quest-side-tab__indicator--lower" aria-hidden="true"></span>
@@ -2017,7 +2328,7 @@
                 alt=""
                 aria-hidden="true"
               />
-              <span class="rewarding-scene__reward-value">+10</span>
+              <span class="rewarding-scene__reward-value" data-reward-heart-value>+10</span>
             </div>
             <div class="rewarding-scene__reward-item">
               <img
@@ -2026,7 +2337,7 @@
                 alt=""
                 aria-hidden="true"
               />
-              <span class="rewarding-scene__reward-value">+2</span>
+              <span class="rewarding-scene__reward-value" data-reward-paw-value>+2</span>
             </div>
             <div class="rewarding-scene__reward-item">
               <img
@@ -2035,7 +2346,7 @@
                 alt=""
                 aria-hidden="true"
               />
-              <span class="rewarding-scene__reward-value">+1</span>
+              <span class="rewarding-scene__reward-value" data-reward-chest-value>+1</span>
             </div>
           </section>
 
@@ -2077,6 +2388,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
-    <script type="module" src="./src/main.js?v=clothes-paw-chest-wallet-1"></script>
+    <script type="module" src="./src/main.js?v=moments-own-avatar-tooltip-1"></script>
   </body>
 </html>

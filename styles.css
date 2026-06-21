@@ -312,6 +312,17 @@ img {
   color: rgba(68, 73, 51, 0.5);
 }
 
+.circle-scene__search-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .circle-scene__search-icon {
   color: #4f433a;
   font-size: 42px;
@@ -333,7 +344,89 @@ img {
   cursor: pointer;
 }
 
+.circle-scene__icon-button--own-id {
+  position: relative;
+  width: 86px;
+  height: 79px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #6f61ef;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 18px;
+  transform: rotate(3deg);
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+}
+
+.circle-scene__icon-button--own-id:hover,
+.circle-scene__icon-button--own-id:focus-visible {
+  transform: translateY(-2px) rotate(3deg);
+  filter: saturate(1.08);
+}
+
+.circle-scene__own-id-avatar {
+  display: block;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.circle-scene__own-id-tooltip {
+  position: absolute;
+  left: 54px;
+  top: 58px;
+  z-index: 3;
+  display: block;
+  min-width: 142px;
+  padding: 12px 16px;
+  border: 3px solid #28180b;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 4px 5px 0 rgba(40, 24, 11, 0.18);
+  color: #5b4a40;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(-3deg) translate(-6px, -6px) scale(0.96);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+  white-space: nowrap;
+}
+
+.circle-scene__own-id-tooltip::before {
+  position: absolute;
+  right: calc(100% - 3px);
+  top: 12px;
+  width: 18px;
+  height: 18px;
+  border-bottom: 3px solid #28180b;
+  border-left: 3px solid #28180b;
+  background: #ffffff;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.circle-scene__own-id-tooltip strong {
+  color: #6f61ef;
+  font-size: 17px;
+}
+
+.circle-scene__icon-button--own-id:hover .circle-scene__own-id-tooltip,
+.circle-scene__icon-button--own-id:focus-visible .circle-scene__own-id-tooltip {
+  opacity: 1;
+  transform: rotate(-3deg) translate(0, 0) scale(1);
+}
+
 .circle-scene__icon-button--add {
+  position: relative;
   width: 86px;
   height: 79px;
   padding: 0;
@@ -353,6 +446,213 @@ img {
   height: 79px;
 }
 
+.circle-scene__request-badge {
+  position: absolute;
+  right: -7px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #ff3f4f;
+  color: #ffffff;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: 0 3px 0 rgba(94, 70, 45, 0.38);
+}
+
+.circle-scene__request-badge[hidden] {
+  display: none;
+}
+
+.circle-friend-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    visibility 180ms ease;
+}
+
+.circle-friend-modal.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.circle-friend-modal__card {
+  position: relative;
+  width: 560px;
+  min-height: 310px;
+  padding: 34px 42px 38px;
+  border: 4px solid #5e462d;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, #fff8fb 0%, #eeeaff 100%);
+  box-shadow: 8px 8px 0 rgba(94, 70, 45, 0.42);
+  text-align: center;
+  transform: translateY(14px) scale(0.98);
+  transition: transform 180ms ease;
+}
+
+.circle-friend-modal__card--requests {
+  width: 650px;
+  min-height: 370px;
+}
+
+.circle-friend-modal.is-visible .circle-friend-modal__card {
+  transform: translateY(0) scale(1);
+}
+
+.circle-friend-modal__close {
+  position: absolute;
+  right: 22px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid #3f2d1e;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #5e462d;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.circle-friend-modal__eyebrow {
+  margin: 0 0 14px;
+  color: #766af0;
+  font-family: "Be Vietnam Pro", "PingFang SC", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.circle-friend-modal__title {
+  margin: 0 0 24px;
+  color: #3f2d1e;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.circle-friend-modal__body {
+  display: grid;
+  gap: 16px;
+}
+
+.circle-friend-result,
+.circle-friend-request {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 3px solid rgba(143, 131, 255, 0.8);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.78);
+  text-align: left;
+}
+
+.circle-friend-result__avatar,
+.circle-friend-request__avatar {
+  width: 66px;
+  height: 66px;
+  border: 3px solid #5e462d;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.circle-friend-result__name,
+.circle-friend-request__name {
+  display: block;
+  color: #5e462d;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.circle-friend-result__meta,
+.circle-friend-request__meta {
+  display: block;
+  margin-top: 7px;
+  color: rgba(94, 70, 45, 0.76);
+  font-family: "Be Vietnam Pro", "PingFang SC", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.circle-friend-result__status::before,
+.circle-friend-request__status::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #69d700;
+  content: "";
+}
+
+.circle-friend-result__status--offline::before,
+.circle-friend-request__status--offline::before {
+  background: #b9b3c8;
+}
+
+.circle-friend-modal__button,
+.circle-friend-request__button {
+  min-width: 112px;
+  height: 54px;
+  padding: 0 18px;
+  border: 3px solid #3f2d1e;
+  border-radius: 999px;
+  background: #766af0;
+  box-shadow: 0 4px 0 rgba(94, 70, 45, 0.72);
+  color: #ffffff;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.circle-friend-modal__button:disabled {
+  background: #ffffff;
+  color: #9f94ff;
+  cursor: default;
+}
+
+.circle-friend-request__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.circle-friend-request__button--reject {
+  background: #ffffff;
+  color: #9f94ff;
+}
+
+.circle-friend-empty {
+  margin: 4px 0 0;
+  color: rgba(94, 70, 45, 0.78);
+  font-family: "Be Vietnam Pro", "PingFang SC", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .circle-scene__content {
   position: absolute;
   left: 68px;
@@ -363,10 +663,236 @@ img {
 }
 
 .circle-scene__leaderboard {
+  position: relative;
+  flex: 0 0 auto;
   width: 409px;
   height: 715px;
-  object-fit: cover;
+  overflow: hidden;
+  border: 2px solid #221a14;
   border-radius: 42px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 rgba(34, 26, 20, 0.16);
+}
+
+.circle-scene__leaderboard::before {
+  position: absolute;
+  inset: -2px -2px auto;
+  z-index: 0;
+  height: 358px;
+  background: url("./assets/circle-leaderboard-forest-panel.png") center top / 100% auto no-repeat;
+  content: "";
+}
+
+.circle-scene__leaderboard::after {
+  position: absolute;
+  top: 321px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: 34px 34px 0 0;
+  background: #ffffff;
+  content: "";
+}
+
+.leaderboard-card__hero {
+  position: relative;
+  z-index: 2;
+  height: 321px;
+  padding-top: 32px;
+  border-radius: 40px 40px 0 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.leaderboard-card__title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: #ffffff;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 34px;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 3px 0 rgba(72, 55, 39, 0.18);
+}
+
+.leaderboard-podium {
+  position: absolute;
+  right: 65px;
+  bottom: 0;
+  left: 65px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 13px;
+  height: 238px;
+}
+
+.leaderboard-podium__place {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.leaderboard-podium__place--first {
+  z-index: 3;
+  margin: 0;
+}
+
+.leaderboard-podium__place--second,
+.leaderboard-podium__place--third {
+  z-index: 2;
+}
+
+.leaderboard-podium__avatar {
+  position: relative;
+  z-index: 3;
+  display: block;
+  object-fit: contain;
+}
+
+.leaderboard-podium__place--first .leaderboard-podium__avatar {
+  width: 78px;
+  height: 78px;
+  margin-bottom: -6px;
+}
+
+.leaderboard-podium__place--second .leaderboard-podium__avatar {
+  width: 55px;
+  height: 55px;
+  margin-bottom: -3px;
+}
+
+.leaderboard-podium__place--third .leaderboard-podium__avatar {
+  width: 57px;
+  height: 57px;
+  margin-bottom: -4px;
+}
+
+.leaderboard-podium__crown {
+  position: absolute;
+  top: -2px;
+  left: 12px;
+  z-index: 4;
+  width: 62px;
+  height: auto;
+  transform: translate(-50%, -45%) rotate(-10deg);
+  transform-origin: center;
+}
+
+.leaderboard-podium__pillar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  border: 2px solid #221a14;
+  border-bottom: 0;
+  border-radius: 30px 30px 0 0;
+}
+
+.leaderboard-podium__place--first .leaderboard-podium__pillar {
+  width: 74px;
+  height: 158px;
+  background: #c7f300;
+}
+
+.leaderboard-podium__place--second .leaderboard-podium__pillar {
+  width: 58px;
+  height: 125px;
+  background: #b9a4ff;
+}
+
+.leaderboard-podium__place--third .leaderboard-podium__pillar {
+  width: 57px;
+  height: 113px;
+  background: #f5c7df;
+}
+
+.leaderboard-podium__pillar span {
+  color: rgba(81, 64, 43, 0.68);
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.leaderboard-list {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  gap: 16px;
+  margin: 20px 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leaderboard-list__item {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  align-items: center;
+  gap: 1px;
+}
+
+.leaderboard-list__rank {
+  color: #5e462d;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 22px;
+  line-height: 1;
+  text-align: left;
+}
+
+.leaderboard-list__row {
+  display: grid;
+  grid-template-columns: 48px minmax(120px, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  height: 69px;
+  padding: 0 18px 0 15px;
+  border-radius: 999px;
+  background: #eeeaff;
+}
+
+.leaderboard-list__item--self .leaderboard-list__row {
+  border: 4px solid #8f83ff;
+  background: #eeeaff;
+}
+
+.leaderboard-list__avatar {
+  display: block;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+
+.leaderboard-list__name {
+  min-width: 120px;
+  padding-left: 12px;
+  color: #5e462d;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 24px;
+  line-height: 1;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.leaderboard-list__score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #5e462d;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.leaderboard-list__score img {
+  display: block;
+  width: 35px;
+  height: 26px;
+  object-fit: contain;
 }
 
 .circle-feed {
@@ -552,7 +1078,12 @@ img {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .circle-post-card__action:hover {
@@ -565,16 +1096,22 @@ img {
 }
 
 .circle-post-card__action--primary {
-  border: 2px solid #221a14;
-  background: #c4f000;
-  box-shadow: 0 4px 0 #221a14;
-  color: #566a00;
+  border: 2px solid #6f63d6;
+  background: #fff;
+  color: #5f53a4;
 }
 
 .circle-post-card__action--secondary {
   border: 2px solid #6f63d6;
   background: #fff;
   color: #5f53a4;
+}
+
+.circle-post-card__action--primary.is-liked {
+  border-color: #221a14;
+  background: #c4f000;
+  box-shadow: 0 4px 0 #221a14;
+  color: #566a00;
 }
 
 .circle-post-card__cheer-overlay {
@@ -1529,6 +2066,7 @@ body.is-dragging-circle-sticker {
 .quest-side-tab__item {
   display: grid;
   place-items: center;
+  position: relative;
   width: 89px;
   padding: 0;
   border: 0;
@@ -1576,6 +2114,21 @@ body.is-dragging-circle-sticker {
   object-fit: contain;
 }
 
+.quest-side-tab__label {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: 89px;
+  color: #ffffff;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
 .quest-side-tab__icon--shirt {
   width: 86px;
   height: 75px;
@@ -1613,6 +2166,10 @@ body.is-dragging-circle-sticker {
 
 .quest-side-tab__indicator--middle {
   top: 385px;
+}
+
+.quest-side-tab__indicator--shop {
+  top: 218px;
 }
 
 .quest-scene__character {
@@ -1733,24 +2290,6 @@ body.is-dragging-circle-sticker {
   z-index: 2;
 }
 
-.clothes-avatar__shadow {
-  position: absolute;
-  left: 201px;
-  top: 518px;
-  width: 174px;
-  height: 88px;
-  opacity: 0.96;
-  z-index: 1;
-  transform-origin: center;
-  transition: transform 220ms ease, opacity 220ms ease;
-}
-
-.clothes-avatar__shadow img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .clothes-avatar__body-wrap {
   position: absolute;
   left: 17px;
@@ -1786,6 +2325,16 @@ body.is-dragging-circle-sticker {
 
 .clothes-avatar__preview.is-visible {
   opacity: 1;
+}
+
+.clothes-avatar__preview:not(.is-visible) img {
+  display: none;
+}
+
+.clothes-avatar__preview img[hidden],
+.clothes-avatar__preview img:not([src]),
+.clothes-avatar__preview img[src=""] {
+  display: none !important;
 }
 
 .clothes-avatar__preview img {
@@ -1839,12 +2388,6 @@ body.is-dragging-circle-sticker {
   transform: translateY(-12px) scale(1.01);
 }
 
-.clothes-avatar:hover .clothes-avatar__shadow,
-.clothes-avatar:focus-within .clothes-avatar__shadow {
-  transform: scale(0.92);
-  opacity: 0.72;
-}
-
 .clothes-panel {
   position: absolute;
   left: 857px;
@@ -1852,10 +2395,7 @@ body.is-dragging-circle-sticker {
   width: 1002px;
   height: 990px;
   z-index: 3;
-  border: 4px solid #5e462d;
-  border-radius: 80px;
-  background: #fff;
-  box-shadow: 4px 4px 0 #5e462d;
+  background: url("./assets/clothes-panel-background.png") center / 100% 100% no-repeat;
 }
 
 .clothes-panel__inner {
@@ -1945,19 +2485,193 @@ body.is-dragging-circle-sticker {
   margin: 8px auto 28px;
 }
 
-.clothes-grid__reference {
+.clothes-grid__visuals {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
+  z-index: 1;
   pointer-events: none;
+}
+
+.clothes-product {
+  position: absolute;
+  z-index: 0;
+  display: grid;
+  grid-template-rows: 166px 50px;
+  row-gap: 12px;
+  justify-items: center;
+  align-items: end;
+  width: 150px;
+}
+
+.clothes-product::before {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 178px;
+  height: 246px;
+  border: 4px solid #8f83ff;
+  border-radius: 28px;
+  background: rgba(238, 234, 255, 0.74);
+  box-shadow: 0 5px 0 rgba(95, 83, 164, 0.22);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.96);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+  content: "";
+}
+
+.clothes-product.is-selected::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.clothes-product__image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.clothes-product__price {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 150px;
+  color: #766af0;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.clothes-product__price img {
+  display: block;
+  width: 74px;
+  height: 56px;
+  object-fit: contain;
+  transform: translateY(4px);
+}
+
+.clothes-product.is-owned .clothes-product__price {
+  opacity: 0;
+}
+
+.clothes-item.is-insufficient {
+  animation: clothes-purchase-denied 260ms ease 0s 1 both;
+}
+
+@keyframes clothes-purchase-denied {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  35% {
+    transform: translateX(-5px);
+  }
+
+  70% {
+    transform: translateX(5px);
+  }
+}
+
+.clothes-product--1 {
+  left: 6px;
+  top: 8px;
+}
+
+.clothes-product--2 {
+  left: 230px;
+  top: 8px;
+}
+
+.clothes-product--3 {
+  left: 454px;
+  top: 8px;
+}
+
+.clothes-product--4 {
+  left: 670px;
+  top: 8px;
+}
+
+.clothes-product--5 {
+  left: 6px;
+  top: 278px;
+}
+
+.clothes-product--6 {
+  left: 230px;
+  top: 278px;
+}
+
+.clothes-product--7 {
+  left: 454px;
+  top: 278px;
+}
+
+.clothes-product--8 {
+  left: 670px;
+  top: 278px;
+}
+
+.clothes-product--1 .clothes-product__price {
+  transform: translateX(-18px);
+}
+
+.clothes-product--7 .clothes-product__price {
+  transform: translateX(-18px);
+}
+
+.clothes-product__image--bear-hat {
+  width: 188px;
+  height: 202px;
+}
+
+.clothes-product__image--blue-cap {
+  width: 168px;
+  height: 132px;
+}
+
+.clothes-product__image--green-hat {
+  width: 186px;
+  height: 132px;
+}
+
+.clothes-product__image--headphones {
+  width: 178px;
+  height: 160px;
+}
+
+.clothes-product__image--blue-dress {
+  width: 184px;
+  height: 236px;
+}
+
+.clothes-product__image--green-shorts {
+  width: 176px;
+  height: 130px;
+}
+
+.clothes-product__image--blue-pants {
+  width: 112px;
+  height: 176px;
+}
+
+.clothes-product__image--orange-shorts {
+  width: 150px;
+  height: 140px;
 }
 
 .clothes-item {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   padding: 0;
   border: 0;
   border-radius: 30px;
@@ -2099,9 +2813,200 @@ body.is-dragging-circle-sticker {
 }
 
 .clothes-panel__actions {
+  position: relative;
   display: flex;
   gap: 50px;
   margin-top: auto;
+}
+
+.clothes-purchase-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding-top: 40px;
+  background: rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    visibility 180ms ease;
+}
+
+.clothes-purchase-modal.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.clothes-purchase-modal__card {
+  width: 550px;
+  min-height: 310px;
+  padding: 34px 42px 38px;
+  border: 4px solid #5e462d;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0) 30%),
+    linear-gradient(180deg, #fff8fb 0%, #eeeaff 100%);
+  box-shadow: 8px 8px 0 rgba(94, 70, 45, 0.42);
+  text-align: center;
+  transform: translateY(14px) scale(0.98);
+  transition: transform 180ms ease;
+}
+
+.clothes-purchase-modal.is-visible .clothes-purchase-modal__card {
+  transform: translateY(0) scale(1);
+}
+
+.clothes-purchase-modal__eyebrow {
+  margin: 0 0 16px;
+  color: #766af0;
+  font-family: "Be Vietnam Pro", "PingFang SC", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.clothes-purchase-modal__title {
+  margin: 0 0 18px;
+  color: #3f2d1e;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.clothes-purchase-modal__price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 30px;
+}
+
+.clothes-purchase-modal__price-label {
+  color: #3f2d1e;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 30px;
+  line-height: 1;
+  transform: translateY(2px);
+}
+
+.clothes-purchase-modal__price img {
+  display: block;
+  width: 62px;
+  height: 47px;
+  object-fit: contain;
+  transform: translateY(8px);
+}
+
+.clothes-purchase-modal__price span {
+  color: #766af0;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.clothes-purchase-modal__price .clothes-purchase-modal__price-label {
+  color: #3f2d1e;
+  font-size: 30px;
+}
+
+.clothes-purchase-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.clothes-purchase-modal__button {
+  width: 190px;
+  height: 66px;
+  border: 3px solid #3f2d1e;
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 rgba(94, 70, 45, 0.72);
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    filter 140ms ease;
+}
+
+.clothes-purchase-modal__button--secondary {
+  background: #ffffff;
+  color: #9f94ff;
+}
+
+.clothes-purchase-modal__button--primary {
+  background: #766af0;
+  color: #ffffff;
+}
+
+.clothes-purchase-modal__button:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 rgba(94, 70, 45, 0.72);
+  filter: saturate(1.05);
+}
+
+.clothes-purchase-modal__button:focus-visible {
+  outline: 4px solid rgba(118, 106, 240, 0.28);
+  outline-offset: 4px;
+}
+
+.clothes-panel__notice {
+  position: absolute;
+  left: 50%;
+  bottom: 124px;
+  z-index: 2;
+  min-width: 260px;
+  margin: 0;
+  padding: 14px 24px;
+  border: 3px solid #ff4d5a;
+  border-radius: 999px;
+  background: #fff3f4;
+  color: #ff3f4f;
+  font-family: "Mochiy Pop P One", cursive;
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+  box-shadow: 0 5px 0 rgba(255, 77, 90, 0.24);
+  transform: translateX(-50%);
+}
+
+.clothes-panel__notice.is-visible {
+  animation: clothes-notice-shake 360ms ease 0s 1 both;
+}
+
+@keyframes clothes-notice-shake {
+  0% {
+    transform: translateX(-50%) translateY(8px) scale(0.96);
+    opacity: 0;
+  }
+
+  22% {
+    transform: translateX(-50%) translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateX(calc(-50% - 6px)) translateY(0) scale(1);
+  }
+
+  58% {
+    transform: translateX(calc(-50% + 6px)) translateY(0) scale(1);
+  }
+
+  76% {
+    transform: translateX(calc(-50% - 3px)) translateY(0) scale(1);
+  }
+
+  100% {
+    transform: translateX(-50%) translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 .clothes-action {
@@ -2116,6 +3021,10 @@ body.is-dragging-circle-sticker {
   line-height: 1;
   text-transform: uppercase;
   cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    filter 140ms ease;
 }
 
 .clothes-action--secondary {
@@ -2125,11 +3034,40 @@ body.is-dragging-circle-sticker {
   box-shadow: 0 6px 0 #4937ff;
 }
 
+.clothes-action--secondary:disabled {
+  cursor: not-allowed;
+}
+
+.clothes-action--secondary.is-enabled {
+  background: #766af0;
+  color: #fff;
+  box-shadow: 0 6px 0 #5e462d;
+}
+
+.clothes-action--secondary.is-pressed {
+  animation: clothes-save-press 260ms ease 0s 1 both;
+}
+
 .clothes-action--primary {
   width: 501px;
   background: #766af0;
   color: #fff;
   box-shadow: 0 6px 0 #5e462d;
+}
+
+@keyframes clothes-save-press {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+
+  45% {
+    transform: translateY(5px) scale(0.98);
+    box-shadow: 0 2px 0 #5e462d;
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+  }
 }
 
 .clothes-avatar[data-movement="stretch"] .clothes-avatar__body-wrap {

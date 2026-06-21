@@ -90,11 +90,19 @@ const clothesAvatar = qs("[data-clothes-avatar]");
 const clothesTabButtons = qsa("[data-clothes-tab]");
 const clothesPanels = qsa("[data-clothes-panel]");
 const clothesItemButtons = qsa("[data-clothes-item]");
+const clothesProductNodes = qsa("[data-clothes-product]");
 const clothesAvatarBody = qs(".clothes-avatar__body");
 const clothesPreviewHeadwear = qs("[data-clothes-preview-headwear]");
 const clothesPreviewOutfit = qs("[data-clothes-preview-outfit]");
 const clothesPawBalance = qs("[data-clothes-paw-balance]");
 const clothesChestBalance = qs("[data-clothes-chest-balance]");
+const clothesSaveButton = qs("[data-clothes-save]");
+const clothesDoneButton = qs("[data-clothes-done]");
+const clothesNotice = qs("[data-clothes-notice]");
+const clothesPurchaseModal = qs("[data-clothes-purchase-modal]");
+const clothesPurchaseTotal = qs("[data-clothes-purchase-total]");
+const clothesPurchaseCancelButton = qs("[data-clothes-purchase-cancel]");
+const clothesPurchaseConfirmButton = qs("[data-clothes-purchase-confirm]");
 const movementOptionButtons = qsa("[data-movement-option]");
 const sideTabNodes = qsa("[data-side-tab]");
 const sideTabEdges = qsa("[data-side-tab-edge]");
@@ -110,6 +118,19 @@ const circlePostDetailImage = qs("[data-circle-post-detail-image]");
 const circlePostDropzone = qs("[data-circle-post-dropzone]");
 const circlePostStickersLayer = qs("[data-circle-post-stickers-layer]");
 const circlePostStickerButtons = qsa("[data-circle-sticker]");
+const circleFriendSearchInput = qs("[data-circle-friend-search-input]");
+const circleFriendSearchButton = qs("[data-circle-friend-search]");
+const circleFriendSearchModal = qs("[data-circle-friend-search-modal]");
+const circleFriendSearchCloseButton = qs("[data-circle-friend-search-close]");
+const circleFriendSearchResult = qs("[data-circle-friend-search-result]");
+const circleFriendRequestsButton = qs("[data-circle-friend-requests]");
+const circleFriendRequestsModal = qs("[data-circle-friend-requests-modal]");
+const circleFriendRequestsCloseButton = qs("[data-circle-friend-requests-close]");
+const circleFriendRequestsList = qs("[data-circle-friend-requests-list]");
+const circleRequestBadge = qs("[data-circle-request-badge]");
+const circleOwnIdButton = qs("[data-circle-own-id]");
+const circleOwnIdValue = qs("[data-circle-own-id-value]");
+const circleOwnIdAvatar = qs("[data-circle-own-id-avatar]");
 const circleCheerTimers = new WeakMap();
 const trainingScene = qs("[data-training-scene]");
 const trainingTimerValue = qs("[data-training-timer]");
@@ -130,13 +151,18 @@ const trainingCameraStatus = qs("[data-training-camera-status]");
 const trainingPassMeter = qs("[data-training-pass-meter]");
 const trainingCameraAction = qs("[data-training-camera-action]");
 const rewardingConfetti = qs("[data-rewarding-confetti]");
+const rewardHeartValue = qs("[data-reward-heart-value]");
+const rewardPawValue = qs("[data-reward-paw-value]");
+const rewardChestValue = qs("[data-reward-chest-value]");
 const reportSyncButton = qs("[data-report-sync]");
 const reportSyncLabel = qs("[data-report-sync-label]");
 const reportSyncToast = qs("[data-report-sync-toast]");
 const logoutButton = qs("[data-logout-button]");
+const questSubtitleName = qs("[data-quest-subtitle-name]");
 const LOGIN_CREDENTIALS_STORAGE_KEY = "boboBow.loginCredentials";
 const CURRENT_ACCOUNT_STORAGE_KEY = "boboBow.currentAccount";
 const USER_STATS_STORAGE_KEY = "boboBow.userStats";
+const FRIEND_STATE_STORAGE_KEY = "boboBow.friendState";
 const ADMIN_ACCOUNT = "admin";
 const JIMMY_ACCOUNT = "jimmy";
 const LOGIN_SUCCESS_DELAY_MS = 680;
@@ -165,12 +191,68 @@ const JIMMY_USER_STATS = {
   pawBalance: 35,
   chestBalance: 15,
 };
+const DEFAULT_FRIEND_USERS = [
+  {
+    account: "leo",
+    id: "1001",
+    name: "Leo",
+    avatar: "./assets/circle-avatar-leo.png",
+    online: true,
+  },
+  {
+    account: "jimmy_cook",
+    id: "1002",
+    name: "Jimmy cook",
+    avatar: "./assets/circle-avatar-jimmy.png",
+    online: true,
+  },
+  {
+    account: "alexander",
+    id: "1003",
+    name: "Alexander Lee",
+    avatar: "./assets/circle-avatar-alexander.png",
+    online: false,
+  },
+  {
+    account: "audrey",
+    id: "1004",
+    name: "Audrey kim",
+    avatar: "./assets/circle-avatar-audrey.png",
+    online: true,
+  },
+];
+const REWARD_RULES = {
+  easy: {
+    hearts: [5, 8],
+    paws: [3, 6],
+    chests: [1, 1],
+    chestChance: 0.15,
+  },
+  standard: {
+    hearts: [9, 14],
+    paws: [6, 10],
+    chests: [1, 1],
+    chestChance: 0.3,
+  },
+  challenge: {
+    hearts: [15, 22],
+    paws: [10, 16],
+    chests: [1, 2],
+    chestChance: 0.5,
+  },
+};
 let screenTransitionTimer = 0;
 let loginSubmitTimer = 0;
 let suppressRegisterAccountBlur = false;
 let questCharacterTimer = 0;
 let trainingTickTimer = 0;
 let rewardingTransitionTimer = 0;
+let shouldGrantRewarding = false;
+let pendingRewardSummary = {
+  hearts: 10,
+  paws: 2,
+  chests: 1,
+};
 const trainingMonsterBreakTimers = new WeakMap();
 let selectedGender = null;
 let currentAge = Number(ageCurrent?.textContent || 8);
@@ -186,6 +268,8 @@ const clothesSelection = {
   headwear: null,
   outfit: null,
 };
+let activeClothesItemId = null;
+let clothesSaveFeedback = false;
 const sideTabStates = new Map(
   sideTabNodes.map((node) => [
     node.dataset.sideTabScreen || "",
@@ -314,6 +398,20 @@ function storeUserStats(account, stats) {
         typeof stats.chestBalance === "number"
           ? stats.chestBalance
           : DEFAULT_USER_STATS.chestBalance,
+      ownedClothes: Array.isArray(stats.ownedClothes) ? stats.ownedClothes : [],
+      savedClothes:
+        stats.savedClothes && typeof stats.savedClothes === "object"
+          ? {
+              headwear:
+                typeof stats.savedClothes.headwear === "string"
+                  ? stats.savedClothes.headwear
+                  : null,
+              outfit:
+                typeof stats.savedClothes.outfit === "string"
+                  ? stats.savedClothes.outfit
+                  : null,
+            }
+          : { headwear: null, outfit: null },
       updatedAt: new Date().toISOString(),
     };
     window.localStorage.setItem(USER_STATS_STORAGE_KEY, JSON.stringify(statsStore));
@@ -325,6 +423,15 @@ function storeUserStats(account, stats) {
 function getUserStats(account) {
   const normalizedAccount = normalizeAccount(account);
   const savedStats = normalizedAccount ? getUserStatsStore()[normalizedAccount] : null;
+  const hasLegacyWallet =
+    typeof savedStats?.heartBalance === "number" &&
+    typeof savedStats?.chestBalance !== "number";
+  const savedPawBalance = hasLegacyWallet
+    ? savedStats.heartBalance
+    : savedStats?.pawBalance;
+  const savedChestBalance = hasLegacyWallet
+    ? savedStats?.pawBalance
+    : savedStats?.chestBalance;
   const fallbackStats =
     accountsMatch(account, ADMIN_ACCOUNT)
       ? ADMIN_USER_STATS
@@ -340,17 +447,27 @@ function getUserStats(account) {
         : fallbackStats.currentExp,
     maxExp: Number(savedStats?.maxExp) || fallbackStats.maxExp,
     pawBalance:
-      typeof savedStats?.pawBalance === "number"
-        ? savedStats.pawBalance
-        : typeof savedStats?.heartBalance === "number"
-          ? savedStats.heartBalance
+      typeof savedPawBalance === "number"
+        ? savedPawBalance
         : fallbackStats.pawBalance,
     chestBalance:
-      typeof savedStats?.chestBalance === "number"
-        ? savedStats.chestBalance
-        : typeof savedStats?.pawBalance === "number"
-          ? savedStats.pawBalance
-          : fallbackStats.chestBalance,
+      typeof savedChestBalance === "number"
+        ? savedChestBalance
+        : fallbackStats.chestBalance,
+    ownedClothes: Array.isArray(savedStats?.ownedClothes) ? savedStats.ownedClothes : [],
+    savedClothes:
+      savedStats?.savedClothes && typeof savedStats.savedClothes === "object"
+        ? {
+            headwear:
+              typeof savedStats.savedClothes.headwear === "string"
+                ? savedStats.savedClothes.headwear
+                : null,
+            outfit:
+              typeof savedStats.savedClothes.outfit === "string"
+                ? savedStats.savedClothes.outfit
+                : null,
+          }
+        : { headwear: null, outfit: null },
   };
 }
 
@@ -399,6 +516,156 @@ function clearCurrentAccount() {
   }
 }
 
+function getDisplayNameForAccount(account) {
+  const normalizedAccount = normalizeAccount(account);
+
+  if (!normalizedAccount) {
+    return "Guest";
+  }
+
+  if (accountsMatch(normalizedAccount, ADMIN_ACCOUNT)) {
+    return "Admin";
+  }
+
+  if (accountsMatch(normalizedAccount, JIMMY_ACCOUNT)) {
+    return "Jimmy";
+  }
+
+  return normalizedAccount.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function getFriendStateStore() {
+  try {
+    const rawState = window.localStorage.getItem(FRIEND_STATE_STORAGE_KEY);
+    const state = rawState ? JSON.parse(rawState) : null;
+
+    return state && typeof state === "object"
+      ? {
+          users: state.users && typeof state.users === "object" ? state.users : {},
+          friendships:
+            state.friendships && typeof state.friendships === "object"
+              ? state.friendships
+              : {},
+          requests: Array.isArray(state.requests) ? state.requests : [],
+        }
+      : { users: {}, friendships: {}, requests: [] };
+  } catch (error) {
+    return { users: {}, friendships: {}, requests: [] };
+  }
+}
+
+function storeFriendState(state) {
+  try {
+    window.localStorage.setItem(FRIEND_STATE_STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn("Unable to store friend state.", error);
+  }
+}
+
+function getNextFriendUserId(usersById) {
+  const usedIds = new Set(Object.keys(usersById));
+  let idNumber = 1000;
+
+  while (usedIds.has(String(idNumber))) {
+    idNumber += 1;
+  }
+
+  return String(idNumber);
+}
+
+function createCurrentFriendUser(account = getCurrentAccount(), id = "1000") {
+  const normalizedAccount = normalizeAccount(account || JIMMY_ACCOUNT) || JIMMY_ACCOUNT;
+
+  return {
+    account: normalizedAccount,
+    id,
+    name: getDisplayNameForAccount(normalizedAccount),
+    avatar: "./assets/circle-avatar-jimmy.png",
+    online: true,
+  };
+}
+
+function ensureFriendState(account = getCurrentAccount()) {
+  const state = getFriendStateStore();
+  const usersById = { ...state.users };
+
+  DEFAULT_FRIEND_USERS.forEach((user) => {
+    usersById[user.id] = {
+      ...usersById[user.id],
+      ...user,
+    };
+  });
+
+  const normalizedCurrentAccount = normalizeAccount(account || JIMMY_ACCOUNT) || JIMMY_ACCOUNT;
+  const existingCurrentUser = Object.values(usersById).find((user) =>
+    accountsMatch(user.account || "", normalizedCurrentAccount)
+  );
+  const currentId = existingCurrentUser?.id || getNextFriendUserId(usersById);
+  const currentUser = createCurrentFriendUser(account, currentId);
+
+  usersById[currentId] = {
+    ...currentUser,
+    ...existingCurrentUser,
+    id: currentId,
+    account: currentUser.account,
+    name: currentUser.name,
+    online: true,
+  };
+
+  const nextState = {
+    users: usersById,
+    friendships: state.friendships,
+    requests: state.requests,
+  };
+
+  storeFriendState(nextState);
+  return nextState;
+}
+
+function getCurrentFriendUser(account = getCurrentAccount()) {
+  const state = ensureFriendState(account);
+  const normalizedAccount = normalizeAccount(account || JIMMY_ACCOUNT) || JIMMY_ACCOUNT;
+
+  return Object.values(state.users).find((user) =>
+    accountsMatch(user.account || "", normalizedAccount)
+  );
+}
+
+function getFriendKey(leftId, rightId) {
+  return [leftId, rightId].sort().join(":");
+}
+
+function areFriends(leftId, rightId, state = ensureFriendState()) {
+  return Boolean(state.friendships[getFriendKey(leftId, rightId)]);
+}
+
+function getPendingFriendRequest(fromId, toId, state = ensureFriendState()) {
+  return state.requests.find(
+    (request) => request.fromId === fromId && request.toId === toId && request.status === "pending"
+  );
+}
+
+function getIncomingFriendRequests(account = getCurrentAccount()) {
+  const state = ensureFriendState(account);
+  const currentUser = getCurrentFriendUser(account);
+
+  if (!currentUser) {
+    return [];
+  }
+
+  return state.requests.filter(
+    (request) => request.toId === currentUser.id && request.status === "pending"
+  );
+}
+
+function renderQuestSubtitleName(account = getCurrentAccount()) {
+  const currentUser = getCurrentFriendUser(account || JIMMY_ACCOUNT);
+
+  if (questSubtitleName) {
+    questSubtitleName.textContent = currentUser?.name || getDisplayNameForAccount(account || JIMMY_ACCOUNT);
+  }
+}
+
 function renderQuestUserStats(account = getCurrentAccount()) {
   const stats = getUserStats(account);
   const maxExp = Math.max(1, stats.maxExp);
@@ -428,6 +695,323 @@ function renderClothesWallet(account = getCurrentAccount()) {
   if (clothesChestBalance) {
     clothesChestBalance.textContent = String(stats.chestBalance);
   }
+}
+
+function isClothesOwned(id, account = getCurrentAccount()) {
+  return getUserStats(account).ownedClothes.includes(id);
+}
+
+function getSavedClothesSelection(account = getCurrentAccount()) {
+  const stats = getUserStats(account);
+  const ownedClothes = new Set(stats.ownedClothes);
+  const savedClothes = stats.savedClothes || {};
+
+  return {
+    headwear: ownedClothes.has(savedClothes.headwear) ? savedClothes.headwear : null,
+    outfit: ownedClothes.has(savedClothes.outfit) ? savedClothes.outfit : null,
+  };
+}
+
+function loadSavedClothesSelection(account = getCurrentAccount()) {
+  const savedSelection = getSavedClothesSelection(account);
+
+  clothesSelection.headwear = savedSelection.headwear;
+  clothesSelection.outfit = savedSelection.outfit;
+  activeClothesItemId = null;
+  clothesSaveFeedback = false;
+  hideClothesNotice();
+  closeClothesPurchaseModal();
+  renderClothesSelection();
+}
+
+function renderClothesProducts(account = getCurrentAccount()) {
+  const stats = getUserStats(account);
+  const ownedClothes = new Set(stats.ownedClothes);
+
+  clothesProductNodes.forEach((product) => {
+    const id = product.dataset.clothesProduct || "";
+    product.classList.toggle("is-owned", ownedClothes.has(id));
+  });
+
+  updateClothesPurchaseLabel(account);
+}
+
+function updateClothesPurchaseLabel(account = getCurrentAccount()) {
+  if (!clothesDoneButton) {
+    return;
+  }
+
+  const summary = getSelectedClothesPurchaseSummary(account);
+  const isOwned = summary.selectedButtons.length > 0 && summary.unownedButtons.length === 0;
+
+  clothesDoneButton.textContent = isOwned ? "Owned" : "Purchase";
+  updateClothesSaveButton(account);
+}
+
+function canSaveClothesSelection(account = getCurrentAccount()) {
+  const stats = getUserStats(account);
+  const selectedButtons = getSelectedClothesButtons();
+
+  return (
+    selectedButtons.length > 0 &&
+    selectedButtons.every((button) =>
+      stats.ownedClothes.includes(button.dataset.clothesId || "")
+    )
+  );
+}
+
+function updateClothesSaveButton(account = getCurrentAccount()) {
+  if (!clothesSaveButton) {
+    return;
+  }
+
+  const canSave = canSaveClothesSelection(account);
+
+  clothesSaveButton.disabled = !canSave;
+  clothesSaveButton.classList.toggle("is-enabled", canSave);
+  clothesSaveButton.classList.toggle("is-saved", canSave && clothesSaveFeedback);
+  clothesSaveButton.textContent = canSave && clothesSaveFeedback ? "Saved" : "Save";
+  clothesSaveButton.setAttribute("aria-disabled", String(!canSave));
+}
+
+function buyClothesItem(button, account = getCurrentAccount()) {
+  const id = button?.dataset.clothesId || "";
+  const price = Number(button?.dataset.clothesPrice) || 0;
+
+  if (!id || isClothesOwned(id, account)) {
+    return true;
+  }
+
+  const stats = getUserStats(account);
+
+  if (stats.pawBalance < price) {
+    button.classList.remove("is-insufficient");
+    void button.offsetWidth;
+    button.classList.add("is-insufficient");
+    return false;
+  }
+
+  const nextStats = {
+    ...stats,
+    pawBalance: stats.pawBalance - price,
+    ownedClothes: [...stats.ownedClothes, id],
+  };
+
+  storeUserStats(account, nextStats);
+  renderClothesWallet(account);
+  renderClothesProducts(account);
+  return true;
+}
+
+function getSelectedClothesButtons() {
+  return Object.values(clothesSelection)
+    .filter(Boolean)
+    .map((id) => clothesItemButtons.find((button) => button.dataset.clothesId === id))
+    .filter(Boolean);
+}
+
+function getSelectedClothesPurchaseSummary(account = getCurrentAccount()) {
+  const selectedButtons = getSelectedClothesButtons();
+  const stats = getUserStats(account);
+  const unownedButtons = selectedButtons.filter(
+    (button) => !stats.ownedClothes.includes(button.dataset.clothesId || "")
+  );
+  const totalPrice = unownedButtons.reduce(
+    (sum, button) => sum + (Number(button.dataset.clothesPrice) || 0),
+    0
+  );
+
+  return {
+    selectedButtons,
+    unownedButtons,
+    totalPrice,
+  };
+}
+
+function showClothesNotice(message) {
+  if (!clothesNotice) {
+    return;
+  }
+
+  clothesNotice.textContent = message;
+  clothesNotice.hidden = false;
+  clothesNotice.classList.remove("is-visible");
+  void clothesNotice.offsetWidth;
+  clothesNotice.classList.add("is-visible");
+}
+
+function hideClothesNotice() {
+  if (!clothesNotice) {
+    return;
+  }
+
+  clothesNotice.hidden = true;
+  clothesNotice.classList.remove("is-visible");
+}
+
+function openClothesPurchaseModal(totalPrice) {
+  if (!clothesPurchaseModal) {
+    return;
+  }
+
+  if (clothesPurchaseTotal) {
+    clothesPurchaseTotal.textContent = String(totalPrice);
+  }
+
+  clothesPurchaseModal.hidden = false;
+  clothesPurchaseModal.setAttribute("aria-hidden", "false");
+  clothesPurchaseModal.classList.add("is-visible");
+}
+
+function closeClothesPurchaseModal() {
+  if (!clothesPurchaseModal) {
+    return;
+  }
+
+  clothesPurchaseModal.classList.remove("is-visible");
+  clothesPurchaseModal.setAttribute("aria-hidden", "true");
+  clothesPurchaseModal.hidden = true;
+}
+
+function requestSelectedClothesPurchase(account = getCurrentAccount()) {
+  const { totalPrice } = getSelectedClothesPurchaseSummary(account);
+
+  if (totalPrice <= 0) {
+    hideClothesNotice();
+    updateClothesPurchaseLabel(account);
+    return;
+  }
+
+  hideClothesNotice();
+  openClothesPurchaseModal(totalPrice);
+}
+
+function confirmSelectedClothesPurchase(account = getCurrentAccount()) {
+  const stats = getUserStats(account);
+  const { unownedButtons, totalPrice } = getSelectedClothesPurchaseSummary(account);
+
+  if (totalPrice > stats.pawBalance) {
+    closeClothesPurchaseModal();
+    showClothesNotice("Not enough paws.");
+    return false;
+  }
+
+  if (unownedButtons.length > 0) {
+    const nextStats = {
+      ...stats,
+      pawBalance: stats.pawBalance - totalPrice,
+      ownedClothes: [
+        ...stats.ownedClothes,
+        ...unownedButtons.map((button) => button.dataset.clothesId || ""),
+      ],
+    };
+
+    storeUserStats(account, nextStats);
+    renderClothesWallet(account);
+    renderClothesProducts(account);
+  }
+
+  closeClothesPurchaseModal();
+  hideClothesNotice();
+  updateClothesPurchaseLabel(account);
+  return true;
+}
+
+function saveCurrentClothesSelection(account = getCurrentAccount()) {
+  if (!canSaveClothesSelection(account)) {
+    return false;
+  }
+
+  const stats = getUserStats(account);
+
+  storeUserStats(account, {
+    ...stats,
+    savedClothes: {
+      headwear: clothesSelection.headwear,
+      outfit: clothesSelection.outfit,
+    },
+  });
+
+  clothesSaveFeedback = true;
+  clothesSaveButton?.classList.remove("is-pressed");
+  void clothesSaveButton?.offsetWidth;
+  clothesSaveButton?.classList.add("is-pressed");
+  updateClothesSaveButton(account);
+  return true;
+}
+
+function randomInteger(min, max) {
+  const low = Math.ceil(min);
+  const high = Math.floor(max);
+  return Math.floor(Math.random() * (high - low + 1)) + low;
+}
+
+function randomFromRange(range) {
+  return randomInteger(range[0], range[1]);
+}
+
+function generateTrainingRewards(intensity) {
+  const rule = REWARD_RULES[intensity] || REWARD_RULES.standard;
+
+  return {
+    hearts: randomFromRange(rule.hearts),
+    paws: randomFromRange(rule.paws),
+    chests: Math.random() <= rule.chestChance ? randomFromRange(rule.chests) : 0,
+  };
+}
+
+function addHeartExp(account, hearts) {
+  const stats = getUserStats(account);
+  const maxExp = Math.max(1, stats.maxExp);
+  const totalExp = stats.currentExp + Math.max(0, hearts);
+  const levelGain = Math.floor(totalExp / maxExp);
+  const nextStats = {
+    ...stats,
+    level: stats.level + levelGain,
+    currentExp: totalExp % maxExp,
+    maxExp,
+  };
+
+  storeUserStats(account, nextStats);
+  return nextStats;
+}
+
+function addTrainingRewards(account, rewards) {
+  const statsAfterExp = addHeartExp(account, rewards.hearts);
+  const nextStats = {
+    ...statsAfterExp,
+    pawBalance: statsAfterExp.pawBalance + rewards.paws,
+    chestBalance: statsAfterExp.chestBalance + rewards.chests,
+  };
+
+  storeUserStats(account, nextStats);
+  renderQuestUserStats(account);
+  renderClothesWallet(account);
+  return nextStats;
+}
+
+function renderRewardSummary(summary = pendingRewardSummary) {
+  if (rewardHeartValue) {
+    rewardHeartValue.textContent = `+${summary.hearts}`;
+  }
+
+  if (rewardPawValue) {
+    rewardPawValue.textContent = `+${summary.paws}`;
+  }
+
+  if (rewardChestValue) {
+    rewardChestValue.textContent = `+${summary.chests}`;
+  }
+}
+
+function prepareRewardingScreen() {
+  if (shouldGrantRewarding) {
+    pendingRewardSummary = generateTrainingRewards(currentQuestIntensity);
+    addTrainingRewards(getCurrentAccount(), pendingRewardSummary);
+    shouldGrantRewarding = false;
+  }
+
+  renderRewardSummary();
 }
 
 function setLoginFieldError(input, message, options = {}) {
@@ -704,11 +1288,20 @@ function setScreen(screen, options = {}) {
   }
 
   if (screen === "quest") {
+    renderQuestSubtitleName();
     renderQuestUserStats();
   }
 
   if (screen === "clothes") {
+    loadSavedClothesSelection();
     renderClothesWallet();
+    renderClothesProducts();
+  }
+
+  if (screen === "circle") {
+    ensureFriendState();
+    renderCircleFriendRequestBadge();
+    renderCircleOwnId();
   }
 
   const activeScreen = qs(".scene.is-active");
@@ -730,6 +1323,7 @@ function setScreen(screen, options = {}) {
     });
     syncSceneRuntime(screen);
     if (screen === "rewarding") {
+      prepareRewardingScreen();
       triggerRewardingConfettiBurst();
     }
     return;
@@ -748,6 +1342,7 @@ function setScreen(screen, options = {}) {
 
   syncSceneRuntime(screen);
   if (screen === "rewarding") {
+    prepareRewardingScreen();
     window.setTimeout(triggerRewardingConfettiBurst, 180);
   }
 
@@ -896,6 +1491,13 @@ function renderClothesSelection() {
     const isSelected = clothesSelection[slot] === id;
     button.classList.toggle("is-selected", isSelected);
     button.setAttribute("aria-pressed", String(isSelected));
+    button.classList.toggle("is-owned", isClothesOwned(id));
+  });
+
+  clothesProductNodes.forEach((product) => {
+    const id = product.dataset.clothesProduct || "";
+    const isSelected = Object.values(clothesSelection).includes(id);
+    product.classList.toggle("is-selected", isSelected);
   });
 
   if (clothesAvatar) {
@@ -912,10 +1514,12 @@ function renderClothesSelection() {
   if (clothesPreviewHeadwear) {
     if (selectedHeadwear && !selectedHeadwearBodySrc) {
       clothesPreviewHeadwear.src = selectedHeadwearButton?.dataset.previewSrc || "";
+      clothesPreviewHeadwear.hidden = false;
       clothesPreviewHeadwear.alt = selectedHeadwearButton?.dataset.itemName || "Selected headwear";
       clothesPreviewHeadwear.parentElement?.classList.add("is-visible");
     } else {
-      clothesPreviewHeadwear.src = "";
+      clothesPreviewHeadwear.removeAttribute("src");
+      clothesPreviewHeadwear.hidden = true;
       clothesPreviewHeadwear.alt = "";
       clothesPreviewHeadwear.parentElement?.classList.remove("is-visible");
     }
@@ -924,14 +1528,18 @@ function renderClothesSelection() {
   if (clothesPreviewOutfit) {
     if (selectedOutfit) {
       clothesPreviewOutfit.src = selectedOutfitButton?.dataset.previewSrc || "";
+      clothesPreviewOutfit.hidden = false;
       clothesPreviewOutfit.alt = selectedOutfitButton?.dataset.itemName || "Selected outfit";
       clothesPreviewOutfit.parentElement?.classList.add("is-visible");
     } else {
-      clothesPreviewOutfit.src = "";
+      clothesPreviewOutfit.removeAttribute("src");
+      clothesPreviewOutfit.hidden = true;
       clothesPreviewOutfit.alt = "";
       clothesPreviewOutfit.parentElement?.classList.remove("is-visible");
     }
   }
+
+  updateClothesPurchaseLabel();
 }
 
 function setClothesItem(button) {
@@ -942,7 +1550,15 @@ function setClothesItem(button) {
     return;
   }
 
-  clothesSelection[slot] = id;
+  hideClothesNotice();
+  clothesSaveFeedback = false;
+  if (clothesSelection[slot] === id) {
+    activeClothesItemId = null;
+    clothesSelection[slot] = null;
+  } else {
+    activeClothesItemId = id;
+    clothesSelection[slot] = id;
+  }
   renderClothesSelection();
 }
 
@@ -1192,6 +1808,227 @@ function triggerCircleCheer(button) {
   }, 760);
 
   circleCheerTimers.set(overlay, timer);
+}
+
+function openCircleFriendModal(modal) {
+  if (!modal) {
+    return;
+  }
+
+  modal.hidden = false;
+  modal.setAttribute("aria-hidden", "false");
+  modal.classList.add("is-visible");
+}
+
+function closeCircleFriendModal(modal) {
+  if (!modal) {
+    return;
+  }
+
+  modal.classList.remove("is-visible");
+  modal.setAttribute("aria-hidden", "true");
+  modal.hidden = true;
+}
+
+function getFriendStatusText(user) {
+  return user.online ? "Online" : "Offline";
+}
+
+function renderCircleFriendRequestBadge(account = getCurrentAccount()) {
+  if (!circleRequestBadge) {
+    return;
+  }
+
+  const hasPendingRequests = getIncomingFriendRequests(account).length > 0;
+  circleRequestBadge.hidden = !hasPendingRequests;
+}
+
+function renderCircleOwnId(account = getCurrentAccount()) {
+  const currentUser = getCurrentFriendUser(account || JIMMY_ACCOUNT);
+  const ownId = currentUser?.id || "1000";
+
+  if (circleOwnIdValue) {
+    circleOwnIdValue.textContent = ownId;
+  }
+
+  if (circleOwnIdAvatar && currentUser?.avatar) {
+    circleOwnIdAvatar.src = currentUser.avatar;
+  }
+
+  if (circleOwnIdButton) {
+    circleOwnIdButton.setAttribute("aria-label", `My ID is ${ownId}`);
+  }
+}
+
+function renderCircleFriendSearchResult(user, query) {
+  if (!circleFriendSearchResult) {
+    return;
+  }
+
+  const state = ensureFriendState();
+  const currentUser = getCurrentFriendUser();
+
+  if (!query) {
+    circleFriendSearchResult.innerHTML = `<p class="circle-friend-empty">Enter a friend ID to search.</p>`;
+    return;
+  }
+
+  if (!user || !currentUser) {
+    circleFriendSearchResult.innerHTML = `<p class="circle-friend-empty">No user found for ID ${query}.</p>`;
+    return;
+  }
+
+  const isSelf = user.id === currentUser.id;
+  const isFriend = areFriends(currentUser.id, user.id, state);
+  const hasPendingRequest = Boolean(getPendingFriendRequest(currentUser.id, user.id, state));
+  const hasIncomingRequest = Boolean(getPendingFriendRequest(user.id, currentUser.id, state));
+  const buttonLabel = isSelf
+    ? "You"
+    : isFriend
+      ? "Added"
+      : hasPendingRequest
+        ? "Requested"
+        : hasIncomingRequest
+          ? "Pending"
+          : "Add";
+  const buttonDisabled = isSelf || isFriend || hasPendingRequest || hasIncomingRequest;
+  const statusClass = user.online
+    ? "circle-friend-result__status"
+    : "circle-friend-result__status circle-friend-result__status--offline";
+
+  circleFriendSearchResult.innerHTML = `
+    <div class="circle-friend-result">
+      <img class="circle-friend-result__avatar" src="${user.avatar}" alt="" aria-hidden="true" />
+      <div>
+        <span class="circle-friend-result__name">${user.name}</span>
+        <span class="circle-friend-result__meta">ID ${user.id} · <span class="${statusClass}">${getFriendStatusText(user)}</span></span>
+      </div>
+      <button class="circle-friend-modal__button" type="button" data-circle-friend-add="${user.id}" ${buttonDisabled ? "disabled" : ""}>${buttonLabel}</button>
+    </div>
+  `;
+}
+
+function searchCircleFriend() {
+  const query = circleFriendSearchInput?.value.trim() || "";
+  const state = ensureFriendState();
+  const user = Object.values(state.users).find((friendUser) => friendUser.id === query);
+
+  renderCircleFriendSearchResult(user, query);
+  openCircleFriendModal(circleFriendSearchModal);
+}
+
+function sendCircleFriendRequest(targetId) {
+  const state = ensureFriendState();
+  const currentUser = getCurrentFriendUser();
+  const targetUser = state.users[targetId];
+
+  if (!currentUser || !targetUser || currentUser.id === targetId) {
+    return;
+  }
+
+  if (
+    areFriends(currentUser.id, targetId, state) ||
+    getPendingFriendRequest(currentUser.id, targetId, state) ||
+    getPendingFriendRequest(targetId, currentUser.id, state)
+  ) {
+    renderCircleFriendSearchResult(targetUser, targetId);
+    return;
+  }
+
+  state.requests.push({
+    id: `${currentUser.id}-${targetId}-${Date.now()}`,
+    fromId: currentUser.id,
+    toId: targetId,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  });
+
+  storeFriendState(state);
+  renderCircleFriendSearchResult(targetUser, targetId);
+  renderCircleFriendRequestBadge();
+}
+
+function renderCircleFriendRequests() {
+  if (!circleFriendRequestsList) {
+    return;
+  }
+
+  const state = ensureFriendState();
+  const requests = getIncomingFriendRequests();
+
+  if (requests.length === 0) {
+    circleFriendRequestsList.innerHTML = `<p class="circle-friend-empty">No friend requests yet.</p>`;
+    return;
+  }
+
+  circleFriendRequestsList.innerHTML = requests
+    .map((request) => {
+      const user = state.users[request.fromId];
+      const statusClass = user?.online
+        ? "circle-friend-request__status"
+        : "circle-friend-request__status circle-friend-request__status--offline";
+
+      return `
+        <div class="circle-friend-request">
+          <img class="circle-friend-request__avatar" src="${user?.avatar || "./assets/circle-avatar-jimmy.png"}" alt="" aria-hidden="true" />
+          <div>
+            <span class="circle-friend-request__name">${user?.name || "Unknown"}</span>
+            <span class="circle-friend-request__meta">ID ${user?.id || request.fromId} · <span class="${statusClass}">${getFriendStatusText(user || { online: false })}</span></span>
+          </div>
+          <div class="circle-friend-request__actions">
+            <button class="circle-friend-request__button" type="button" data-circle-friend-accept="${request.id}">Accept</button>
+            <button class="circle-friend-request__button circle-friend-request__button--reject" type="button" data-circle-friend-reject="${request.id}">Reject</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function respondToCircleFriendRequest(requestId, accepted) {
+  const state = ensureFriendState();
+  const request = state.requests.find((item) => item.id === requestId);
+
+  if (!request || request.status !== "pending") {
+    return;
+  }
+
+  request.status = accepted ? "accepted" : "rejected";
+  request.updatedAt = new Date().toISOString();
+
+  if (accepted) {
+    state.friendships[getFriendKey(request.fromId, request.toId)] = {
+      userIds: [request.fromId, request.toId],
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  storeFriendState(state);
+  renderCircleFriendRequests();
+  renderCircleFriendRequestBadge();
+}
+
+function toggleCircleCheer(button) {
+  const card = button?.closest(".circle-post-card");
+  const overlay = card?.querySelector("[data-circle-cheer-overlay]");
+  const isLiked = button.classList.toggle("is-liked");
+  const symbol = button?.dataset.circleCheerSymbol || "👍";
+  const likedLabel = button?.dataset.circleCheerLabel || "Great Job!";
+
+  button.setAttribute("aria-pressed", String(isLiked));
+
+  if (isLiked) {
+    button.textContent = `${symbol} ${likedLabel}`;
+    triggerCircleCheer(button);
+    return;
+  }
+
+  button.textContent = `${symbol} Like`;
+
+  if (overlay) {
+    clearTimeout(circleCheerTimers.get(overlay));
+    overlay.classList.remove("is-active");
+  }
 }
 
 function resetReportSyncFeedback() {
@@ -1952,6 +2789,7 @@ function triggerRewardingConfettiBurst() {
 
 function scheduleRewardingTransition() {
   clearRewardingTransition();
+  shouldGrantRewarding = true;
   rewardingTransitionTimer = window.setTimeout(() => {
     setScreen("rewarding");
   }, 720);
@@ -1963,6 +2801,7 @@ function resetTrainingScene() {
   }
 
   clearRewardingTransition();
+  shouldGrantRewarding = false;
   trainingRemainingSeconds = TRAINING_DURATION_SECONDS;
   trainingScene.classList.remove("is-complete");
   resetTrainingMonsters();
@@ -2015,6 +2854,9 @@ function syncSceneRuntime(screen) {
   }
 
   clearRewardingTransition();
+  if (screen !== "rewarding") {
+    shouldGrantRewarding = false;
+  }
   stopTrainingTimer();
   stopTrainingPoseSession();
 }
@@ -2233,6 +3075,22 @@ clothesItemButtons.forEach((button) => {
   });
 });
 
+clothesDoneButton?.addEventListener("click", () => {
+  requestSelectedClothesPurchase();
+});
+
+clothesSaveButton?.addEventListener("click", () => {
+  saveCurrentClothesSelection();
+});
+
+clothesPurchaseCancelButton?.addEventListener("click", () => {
+  closeClothesPurchaseModal();
+});
+
+clothesPurchaseConfirmButton?.addEventListener("click", () => {
+  confirmSelectedClothesPurchase();
+});
+
 movementOptionButtons.forEach((button) => {
   button.addEventListener("click", () => {
     setMovement(button.dataset.movementOption || "idle");
@@ -2303,10 +3161,84 @@ circlePostStickerButtons.forEach((button) => {
 });
 
 circleCheerButtons.forEach((button) => {
+  const symbol = button.dataset.circleCheerSymbol || "👍";
+
+  button.setAttribute("aria-pressed", "false");
+  button.textContent = `${symbol} Like`;
+
   button.addEventListener("click", (event) => {
     event.stopPropagation();
-    triggerCircleCheer(button);
+    toggleCircleCheer(button);
   });
+});
+
+circleFriendSearchButton?.addEventListener("click", () => {
+  searchCircleFriend();
+});
+
+circleFriendSearchInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    searchCircleFriend();
+  }
+});
+
+circleFriendSearchCloseButton?.addEventListener("click", () => {
+  closeCircleFriendModal(circleFriendSearchModal);
+});
+
+circleFriendSearchModal?.addEventListener("click", (event) => {
+  if (event.target === circleFriendSearchModal) {
+    closeCircleFriendModal(circleFriendSearchModal);
+  }
+});
+
+circleFriendSearchResult?.addEventListener("click", (event) => {
+  const addButton = event.target.closest("[data-circle-friend-add]");
+
+  if (!addButton) {
+    return;
+  }
+
+  sendCircleFriendRequest(addButton.dataset.circleFriendAdd || "");
+});
+
+circleFriendRequestsButton?.addEventListener("click", () => {
+  renderCircleFriendRequests();
+  openCircleFriendModal(circleFriendRequestsModal);
+});
+
+circleFriendRequestsCloseButton?.addEventListener("click", () => {
+  closeCircleFriendModal(circleFriendRequestsModal);
+});
+
+circleFriendRequestsModal?.addEventListener("click", (event) => {
+  if (event.target === circleFriendRequestsModal) {
+    closeCircleFriendModal(circleFriendRequestsModal);
+  }
+});
+
+circleFriendRequestsList?.addEventListener("click", (event) => {
+  const acceptButton = event.target.closest("[data-circle-friend-accept]");
+  const rejectButton = event.target.closest("[data-circle-friend-reject]");
+
+  if (acceptButton) {
+    respondToCircleFriendRequest(acceptButton.dataset.circleFriendAccept || "", true);
+    return;
+  }
+
+  if (rejectButton) {
+    respondToCircleFriendRequest(rejectButton.dataset.circleFriendReject || "", false);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") {
+    return;
+  }
+
+  closeCircleFriendModal(circleFriendSearchModal);
+  closeCircleFriendModal(circleFriendRequestsModal);
 });
 
 if (currentCircleSticker) {
